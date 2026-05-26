@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Agents — DepositGuard Ireland</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body { padding-top: 68px; }
+
+    .agent-hero {
+      background: var(--navy);
+      padding: 5rem 2rem 4rem;
+      position: relative; overflow: hidden;
+    }
+    .agent-hero-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(circle at 80% 55%, rgba(79,70,229,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 18% 25%, rgba(14,140,106,0.10) 0%, transparent 45%);
+    }
+    .agent-hero-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .agent-hero h1 { font-size: clamp(2rem,3.5vw,3rem); color: var(--white); margin-bottom: 1rem; }
+    .agent-hero p  { color: rgba(255,255,255,0.7); font-size: 1.05rem; max-width: 520px; margin-bottom: 2rem; line-height: 1.75; }
+
+    /* PORTFOLIO CARD */
+    .agent-dash-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--r); padding: 1.75rem;
+      backdrop-filter: blur(8px);
+    }
+    .agent-dash-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem; padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .agent-dash-header-title { font-family:'DM Serif Display',serif; font-size:1rem; color:var(--white); }
+    .agent-stat-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .agent-stat-mini {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--r-sm); padding: 0.75rem; text-align: center;
+    }
+    .agent-stat-mini-val { font-family:'DM Serif Display',serif; font-size:1.3rem; color:var(--white); }
+    .agent-stat-mini-lbl { font-size:0.68rem; color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:0.07em; margin-top:0.1rem; }
+    .agent-table-mini { width:100%; border-collapse:collapse; }
+    .agent-table-mini th {
+      font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em;
+      color:rgba(255,255,255,0.35); padding:0.4rem 0.625rem; text-align:left;
+      border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .agent-table-mini td {
+      font-size:0.8rem; color:rgba(255,255,255,0.8);
+      padding:0.5rem 0.625rem; border-bottom:1px solid rgba(255,255,255,0.05);
+    }
+    .agent-table-mini tr:last-child td { border-bottom:none; }
+    .mini-status {
+      display:inline-flex; align-items:center; gap:0.3rem;
+      font-size:0.68rem; font-weight:600; padding:0.15rem 0.5rem; border-radius:var(--r-full);
+    }
+    .mini-status.active  { background:rgba(14,140,106,0.3);  color:var(--teal-light); }
+    .mini-status.pending { background:rgba(201,145,42,0.3);  color:var(--gold); }
+
+    .content-section       { padding: 5rem 2rem; }
+    .content-section.grey  { background: var(--off-white); }
+    .content-section.white { background: var(--white); }
+
+    /* FLOW STEPS */
+    .flow-steps {
+      display: grid; grid-template-columns: repeat(4,1fr);
+      gap: 1.5rem; margin-top: 3rem; position: relative;
+    }
+    .flow-steps::before {
+      content:''; position:absolute; top:22px;
+      left:calc(12.5% + 22px); right:calc(12.5% + 22px);
+      height:2px; background:linear-gradient(90deg,var(--indigo),rgba(79,70,229,0.1));
+    }
+    .flow-step { text-align:center; }
+    .flow-step-icon {
+      width:44px; height:44px; border-radius:50%;
+      background:var(--indigo-pale); border:2px solid var(--indigo);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 1rem; position:relative; z-index:1;
+    }
+    .flow-step-icon svg { width:20px; height:20px; color:var(--indigo); }
+    .flow-step h4 { font-family:'DM Serif Display',serif; font-size:1rem; color:var(--navy); margin-bottom:0.3rem; }
+    .flow-step p  { font-size:0.82rem; color:var(--slate); line-height:1.6; }
+
+    /* RELEASE FLOW */
+    .release-flow { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-top:2rem; }
+    .release-flow-step {
+      background:var(--white); border:1px solid var(--border);
+      border-radius:var(--r); padding:1.25rem; text-align:center; position:relative;
+    }
+    .release-flow-step::after {
+      content:'→'; position:absolute; right:-0.875rem; top:50%;
+      transform:translateY(-50%); color:var(--slate-light); font-size:1rem; z-index:1;
+    }
+    .release-flow-step:last-child::after { display:none; }
+    .release-flow-num {
+      width:36px; height:36px; border-radius:50%; background:var(--indigo); color:white;
+      font-weight:700; font-size:0.85rem; display:flex; align-items:center; justify-content:center;
+      margin:0 auto 0.75rem;
+    }
+    .release-flow-num.done { background:var(--teal); }
+    .release-flow-step h4 { font-size:0.85rem; font-weight:600; color:var(--navy); margin-bottom:0.3rem; }
+    .release-flow-step p  { font-size:0.78rem; color:var(--slate); line-height:1.5; }
+
+    /* PERMISSION TABLE */
+    .permission-table { background:var(--white); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; margin-top:2rem; box-shadow:var(--shadow-sm); }
+    .permission-table table { width:100%; border-collapse:collapse; }
+    .permission-table th {
+      padding:0.875rem 1.25rem; font-size:0.78rem; font-weight:700;
+      text-transform:uppercase; letter-spacing:0.05em; color:var(--slate);
+      background:var(--off-white); border-bottom:1px solid var(--border); text-align:left;
+    }
+    .permission-table th:not(:first-child) { text-align:center; }
+    .permission-table td { padding:0.875rem 1.25rem; font-size:0.875rem; color:var(--navy); border-bottom:1px solid var(--border); }
+    .permission-table td:not(:first-child) { text-align:center; }
+    .permission-table tr:last-child td { border-bottom:none; }
+    .perm-yes { color:var(--teal);   font-size:1.1rem; font-weight:700; }
+    .perm-no  { color:var(--danger); font-size:1.1rem; }
+    .perm-opt { color:var(--gold);   font-size:0.8rem; font-weight:600; }
+
+    /* ONBOARDING */
+    .onboarding-card {
+      background:linear-gradient(135deg,var(--indigo) 0%,#3730A3 100%);
+      border-radius:var(--r); padding:2rem; color:var(--white);
+    }
+    .onboarding-card h3 { font-family:'DM Serif Display',serif; font-size:1.3rem; margin-bottom:0.75rem; }
+    .onboarding-card p  { font-size:0.9rem; color:rgba(255,255,255,0.75); line-height:1.7; margin-bottom:1.25rem; }
+    .onboarding-steps { display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem; }
+    .onboarding-step { display:flex; align-items:flex-start; gap:0.75rem; font-size:0.875rem; color:rgba(255,255,255,0.85); }
+    .onboarding-step-num {
+      width:24px; height:24px; border-radius:50%;
+      background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25);
+      display:flex; align-items:center; justify-content:center;
+      font-size:0.72rem; font-weight:700; flex-shrink:0; margin-top:1px;
+    }
+
+    /* REPORT PREVIEW */
+    .report-preview { background:var(--white); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; box-shadow:var(--shadow-md); }
+    .report-header { background:var(--off-white); padding:1.25rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .report-header h4 { font-family:'DM Serif Display',serif; font-size:1.05rem; color:var(--navy); }
+    .report-body { padding:1.5rem; }
+    .report-row { display:flex; align-items:center; justify-content:space-between; padding:0.625rem 0; border-bottom:1px solid var(--border); font-size:0.875rem; }
+    .report-row:last-child { border-bottom:none; }
+    .report-key   { color:var(--slate); }
+    .report-value { font-weight:600; color:var(--navy); }
+
+    @media (max-width:900px) {
+      .agent-hero-inner { grid-template-columns:1fr; gap:2.5rem; }
+      .agent-stat-strip  { grid-template-columns:repeat(2,1fr); }
+      .flow-steps        { grid-template-columns:1fr 1fr; }
+      .flow-steps::before { display:none; }
+      .release-flow      { grid-template-columns:1fr 1fr; }
+      .release-flow-step::after { display:none; }
+    }
+    @media (max-width:600px) {
+      .flow-steps   { grid-template-columns:1fr; }
+      .release-flow { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <svg width="36" height="36" viewBox="0 0 38 38" fill="none">
+        <path d="M19 3L5 9V20C5 27.7 11.2 34.9 19 37C26.8 34.9 33 27.7 33 20V9L19 3Z" fill="#0B1F3A"/>
+        <path d="M19 5L7 10.5V20C7 26.8 12.4 33.2 19 35.2C25.6 33.2 31 26.8 31 20V10.5L19 5Z" fill="#0E8C6A" opacity="0.35"/>
+        <path d="M14 19L17.5 22.5L24.5 15.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-text">Deposit<span>Guard</span></span>
+    </a>
+    <div class="nav-links">
+      <div class="nav-dropdown">
+        <a class="active-nav">People ▾</a>
+        <div class="nav-dropdown-menu">
+          <a href="tenant.html">For Tenants</a>
+          <a href="landlord.html">For Landlords</a>
+          <a href="agent.html" style="color:var(--teal);font-weight:600;">For Agents</a>
+        </div>
+      </div>
+      <a href="index.html#how-it-works">How It Works</a>
+      <a href="index.html#protection">Protection</a>
+      <a href="index.html#rtb-info">RTB Rules</a>
+      <a href="portal.html">My Portal</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-outline" onclick="openLoginModal()">Sign In</button>
+      <button class="btn btn-primary" onclick="openRegisterModal('agent')">Register Free</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="agent-hero">
+  <div class="agent-hero-bg"></div>
+  <div class="agent-hero-inner">
+    <div>
+      <div class="badge badge-indigo">For Letting Agents &amp; Property Managers</div>
+      <h1>Manage deposits across your entire portfolio</h1>
+      <p>DepositGuard gives letting agents and property management companies a dedicated portal to register, manage, and release deposits for all managed properties and landlords — from one account.</p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <button class="btn btn-white btn-lg" onclick="openRegisterModal('agent')">Register Agent Account</button>
+        <a href="portal.html" class="btn btn-ghost btn-lg">View Demo Portal</a>
+      </div>
+      <div style="margin-top:2rem;display:flex;gap:1.5rem;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:rgba(255,255,255,0.6);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Multi-landlord management</div>
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:rgba(255,255,255,0.6);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Full portfolio overview</div>
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:rgba(255,255,255,0.6);"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Complete audit trail</div>
+      </div>
+    </div>
+    <div>
+      <div class="agent-dash-card">
+        <div class="agent-dash-header">
+          <div class="agent-dash-header-title">Portfolio Overview</div>
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <div class="avatar avatar-sm avatar-indigo">DP</div>
+            <span style="font-size:0.8rem;color:rgba(255,255,255,0.6);">Dublin Properties Ltd</span>
+          </div>
+        </div>
+        <div class="agent-stat-strip">
+          <div class="agent-stat-mini"><div class="agent-stat-mini-val">24</div><div class="agent-stat-mini-lbl">Properties</div></div>
+          <div class="agent-stat-mini"><div class="agent-stat-mini-val">19</div><div class="agent-stat-mini-lbl">Protected</div></div>
+          <div class="agent-stat-mini"><div class="agent-stat-mini-val">€47k</div><div class="agent-stat-mini-lbl">Total Value</div></div>
+          <div class="agent-stat-mini"><div class="agent-stat-mini-val">4</div><div class="agent-stat-mini-lbl">Pending</div></div>
+        </div>
+        <table class="agent-table-mini">
+          <thead><tr><th>Reference</th><th>Property</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td style="font-family:monospace;font-size:0.75rem;">DG-2024-08471</td><td>14 Rathmines Rd</td><td>€2,400</td><td><span class="mini-status pending">● Release</span></td></tr>
+            <tr><td style="font-family:monospace;font-size:0.75rem;">DG-2024-07210</td><td>8 Sandymount Ave</td><td>€2,800</td><td><span class="mini-status active">● Protected</span></td></tr>
+            <tr><td style="font-family:monospace;font-size:0.75rem;">DG-2024-09001</td><td>3 Leeson Street</td><td>€2,600</td><td><span class="mini-status pending">● Release</span></td></tr>
+            <tr><td style="font-family:monospace;font-size:0.75rem;">DG-2023-05991</td><td>22 Clontarf Rd</td><td>€2,400</td><td><span class="mini-status active">● Protected</span></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:1.25rem;"><a href="portal.html" class="btn btn-indigo btn-full">Open Agent Portal</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Multi-landlord management</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Full portfolio reporting</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Complete audit trail</div>
+    <div class="trust-divider"></div>
+    <div class="trust-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>RTB compliant</div>
+  </div>
+</div>
+
+<!-- WHY AGENTS CHOOSE US -->
+<section class="content-section white">
+  <div class="section-inner">
+    <span class="section-label">Why DepositGuard for Agents</span>
+    <h2 class="section-title">Everything your agency needs</h2>
+    <div class="section-divider"></div>
+    <p class="section-subtitle">Whether you manage five properties or five hundred, DepositGuard gives you professional, compliant deposit management from one account.</p>
+    <div class="grid-3" style="margin-top:3rem;">
+      <div class="feature-card">
+        <div class="feature-card-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <h3>Portfolio overview</h3>
+        <p>See all managed properties, deposits, and release requests in a single consolidated dashboard. Filter by landlord, property, status, or date in real time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3>Multi-landlord management</h3>
+        <p>Link multiple landlord accounts to your agency. Manage deposits and releases on behalf of any landlord — with full permission controls and audit trails.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>Act on landlord behalf</h3>
+        <p>Initiate deposit releases, respond to tenant requests, and manage the full deposit lifecycle on behalf of your managed landlords — with their authorisation on file.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <h3>Reporting &amp; exports</h3>
+        <p>Download portfolio reports, landlord summaries, and deposit activity logs for compliance, client reporting, and year-end reconciliation.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <h3>Automated notifications</h3>
+        <p>Automated alerts keep you informed of pending actions, approaching deadlines, and completed releases across your entire portfolio — nothing falls through the cracks.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3>Fully RTB compliant</h3>
+        <p>Every action is logged, every certificate issued automatically. DepositGuard keeps your agency fully compliant with the Residential Tenancies Act.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS FOR AGENTS -->
+<section class="content-section grey">
+  <div class="section-inner">
+    <span class="section-label">Getting Started</span>
+    <h2 class="section-title">How do I set up an agent account?</h2>
+    <div class="section-divider"></div>
+    <p class="section-subtitle">Setting up DepositGuard for your agency takes under 15 minutes. Once live, manage all deposits from a single login.</p>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <h4>Register your agency</h4>
+        <p>Create a free agent account with your agency name and contact details. Verify your email to activate.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <h4>Add your landlords</h4>
+        <p>Invite each landlord to link their DepositGuard account to yours. Once linked, you can act on their behalf.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+        <h4>Register deposits</h4>
+        <p>Use Eircode address lookup to register deposits for each tenancy. Protection certificates issued automatically.</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <h4>Manage &amp; report</h4>
+        <p>Monitor your portfolio, initiate releases, respond to requests, and download reports from one dashboard.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RELEASE FLOW -->
+<section class="content-section white">
+  <div class="section-inner">
+    <span class="section-label">Release Workflow</span>
+    <h2 class="section-title">How agents initiate a deposit release</h2>
+    <div class="section-divider"></div>
+    <p class="section-subtitle">Agents can initiate releases on behalf of their managed landlords. The tenant sees both the agent's and landlord's name throughout.</p>
+    <div class="release-flow">
+      <div class="release-flow-step"><div class="release-flow-num">1</div><h4>Select the deposit</h4><p>Find the property in your portfolio. Click Manage to open the release workflow.</p></div>
+      <div class="release-flow-step"><div class="release-flow-num">2</div><h4>Submit proposal</h4><p>Enter the proposed split — return to tenant and landlord claim — with itemised reasons.</p></div>
+      <div class="release-flow-step"><div class="release-flow-num">3</div><h4>Tenant responds</h4><p>Tenant has 10 days to agree, counter-propose, or raise a dispute.</p></div>
+      <div class="release-flow-step"><div class="release-flow-num done">✓</div><h4>Funds released</h4><p>On agreement, funds transferred within 5 working days. Full audit trail logged.</p></div>
+    </div>
+    <div style="margin-top:2.5rem;">
+      <div class="alert alert-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div><strong>Tenant can also initiate.</strong> If a tenant initiates a release, the agent is notified on the landlord's behalf and can respond — accept, counter-propose, or dispute — all through the portal.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERMISSION TABLE -->
+<section class="content-section grey">
+  <div class="section-inner">
+    <span class="section-label">Account Structure</span>
+    <h2 class="section-title">What can agents do in the portal?</h2>
+    <div class="section-divider"></div>
+    <p class="section-subtitle">A full breakdown of permissions across all account types.</p>
+    <div class="permission-table">
+      <table>
+        <thead><tr><th>Action</th><th>Tenant</th><th>Landlord</th><th>Agent</th></tr></thead>
+        <tbody>
+          <tr><td>Register a deposit</td><td class="perm-no">✗</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Pay a deposit</td><td class="perm-yes">✓</td><td class="perm-no">✗</td><td class="perm-no">✗</td></tr>
+          <tr><td>Initiate a deposit release</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Respond to a release request</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Make a counter-proposal</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Raise a formal dispute</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td></tr>
+          <tr><td>View deposit status</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Download protection certificate</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Manage multiple landlords</td><td class="perm-no">✗</td><td class="perm-no">✗</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Portfolio reporting &amp; export</td><td class="perm-no">✗</td><td class="perm-opt">Own only</td><td class="perm-yes">✓</td></tr>
+          <tr><td>Invite landlords to link account</td><td class="perm-no">✗</td><td class="perm-no">✗</td><td class="perm-yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- DETAIL + REPORT -->
+<section class="content-section white">
+  <div class="section-inner">
+    <span class="section-label">In Practice</span>
+    <h2 class="section-title">Managing deposits day to day</h2>
+    <div class="section-divider"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:2rem;align-items:start;">
+      <div>
+        <div class="onboarding-card">
+          <h3>Onboarding a new tenancy</h3>
+          <p>When you take on a new tenancy for a managed landlord, here is the full process from registration to certificate.</p>
+          <div class="onboarding-steps">
+            <div class="onboarding-step"><div class="onboarding-step-num">1</div><span>Log in and select "Register Deposit" from the sidebar.</span></div>
+            <div class="onboarding-step"><div class="onboarding-step-num">2</div><span>Search the property address using Eircode lookup.</span></div>
+            <div class="onboarding-step"><div class="onboarding-step-num">3</div><span>Select the landlord from your linked accounts and add tenant details.</span></div>
+            <div class="onboarding-step"><div class="onboarding-step-num">4</div><span>Confirm start date, tenancy type, and deposit amount (max 1 month's rent).</span></div>
+            <div class="onboarding-step"><div class="onboarding-step-num">5</div><span>Tenant receives payment invitation by email. Certificate issued automatically on receipt.</span></div>
+            <div class="onboarding-step"><div class="onboarding-step-num">6</div><span>Deposit appears in your portfolio dashboard with real-time status tracking.</span></div>
+          </div>
+          <a href="portal.html" class="btn btn-white">Open Agent Portal →</a>
+        </div>
+
+        <div style="margin-top:1.5rem;background:var(--gold-pale);border:1px solid rgba(201,145,42,0.2);border-radius:var(--r);padding:1.5rem;">
+          <div style="font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:0.75rem;">Handling counter-proposals</div>
+          <p style="font-size:0.875rem;color:var(--slate);line-height:1.6;margin-bottom:1rem;">When a tenant makes a counter-proposal you are notified immediately. You have 10 days to respond. You can:</p>
+          <div style="display:flex;flex-direction:column;gap:0.625rem;">
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;font-size:0.875rem;color:var(--slate);"><span style="color:var(--teal);font-weight:700;flex-shrink:0;">✓</span>Accept the tenant's counter-proposal</div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;font-size:0.875rem;color:var(--slate);"><span style="color:var(--gold);font-weight:700;flex-shrink:0;">↔</span>Make a further counter-proposal with a revised split and reason</div>
+            <div style="display:flex;gap:0.75rem;align-items:flex-start;font-size:0.875rem;color:var(--slate);"><span style="color:var(--danger);font-weight:700;flex-shrink:0;">!</span>Escalate to formal RTB dispute if agreement cannot be reached</div>
+          </div>
+          <p style="font-size:0.8rem;color:var(--slate-light);margin-top:1rem;">Multiple rounds of counter-proposals are allowed before escalation. We always encourage negotiation first.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+        <div class="report-preview">
+          <div class="report-header"><h4>Portfolio Summary Report</h4><button class="btn btn-outline btn-sm">Download CSV</button></div>
+          <div class="report-body">
+            <div class="report-row"><span class="report-key">Reporting period</span><span class="report-value">Jan – Dec 2024</span></div>
+            <div class="report-row"><span class="report-key">Managed properties</span><span class="report-value">24</span></div>
+            <div class="report-row"><span class="report-key">Active deposits</span><span class="report-value">19</span></div>
+            <div class="report-row"><span class="report-key">Total value protected</span><span class="report-value" style="color:var(--teal);">€47,200</span></div>
+            <div class="report-row"><span class="report-key">Releases completed (YTD)</span><span class="report-value">8</span></div>
+            <div class="report-row"><span class="report-key">Disputes raised (YTD)</span><span class="report-value">1</span></div>
+            <div class="report-row"><span class="report-key">Average release time</span><span class="report-value">4.2 working days</span></div>
+            <div class="report-row"><span class="report-key">Linked landlords</span><span class="report-value">7</span></div>
+          </div>
+        </div>
+
+        <div style="background:var(--danger-pale);border:1px solid rgba(197,48,48,0.15);border-radius:var(--r);padding:1.5rem;">
+          <div style="font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:0.75rem;">If a dispute is raised</div>
+          <p style="font-size:0.875rem;color:var(--slate);line-height:1.6;margin-bottom:0.875rem;">Whether raised by you or the tenant, DepositGuard refers the case to the RTB. Funds remain protected. As agent you will:</p>
+          <ul style="font-size:0.875rem;color:var(--slate);line-height:1.6;padding-left:1.25rem;display:flex;flex-direction:column;gap:0.4rem;">
+            <li>Receive all RTB correspondence through the portal</li>
+            <li>Upload evidence and documentation directly</li>
+            <li>Track adjudication status in real time</li>
+            <li>Receive automatic notification of the binding determination</li>
+          </ul>
+        </div>
+
+        <div style="background:var(--off-white);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;">
+          <div style="font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:0.75rem;">End-of-tenancy steps</div>
+          <div class="steps-vertical" style="margin-top:0;">
+            <div class="vstep"><div class="vstep-left"><div class="vstep-num indigo">1</div><div class="vstep-line"></div></div><div class="vstep-content"><h4>Inspect the property</h4><p>Complete a check-out inspection with photos. Compare against check-in inventory.</p></div></div>
+            <div class="vstep"><div class="vstep-left"><div class="vstep-num indigo">2</div><div class="vstep-line"></div></div><div class="vstep-content"><h4>Submit release proposal</h4><p>Open the deposit in your portal and enter the proposed split with itemised reasons for any deductions.</p></div></div>
+            <div class="vstep"><div class="vstep-left"><div class="vstep-num indigo">3</div><div class="vstep-line"></div></div><div class="vstep-content"><h4>Tenant responds</h4><p>Tenant has 10 days to agree, counter-propose, or dispute. You are notified immediately.</p></div></div>
+            <div class="vstep"><div class="vstep-left"><div class="vstep-num" style="background:var(--teal);">✓</div></div><div class="vstep-content"><h4>Funds released</h4><p>Agreed funds transferred within 5 working days. Release confirmation issued to all parties.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="content-section grey">
+  <div class="section-inner">
+    <span class="section-label">FAQs for Agents</span>
+    <h2 class="section-title">Your questions answered</h2>
+    <div class="section-divider"></div>
+    <div style="max-width:760px;">
+      <div class="faq">
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can I manage deposits for multiple landlords from one account?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">Yes. An agent account can be linked to an unlimited number of landlord accounts. Once a landlord authorises you, their deposits appear in your portfolio and you can act on their behalf across all their properties.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Do landlords need their own DepositGuard account?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">Yes. Each landlord must create a free DepositGuard account and authorise your agency to manage their deposits. This ensures a clear legal record of deposit ownership and that both parties have full visibility.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Can an agent initiate a deposit release on a landlord's behalf?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">Yes. Once a landlord has linked your account, you can initiate releases, respond to tenant requests, make counter-proposals, and manage the full release process. All actions are logged against your agency account for full auditability.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is there a limit on how many properties we can manage?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">No. There is no limit on the number of properties, landlords, or deposits an agent account can manage. DepositGuard scales from small independent agents to large property management companies.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Is there any cost for an agent account?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">No. Agent accounts are completely free — no registration fee, no per-deposit fee, no release fee. DepositGuard operates on a not-for-profit basis, funded by interest earned on deposits held.</div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What if a tenant contacts us directly about their deposit?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">Direct your tenant to check their deposit status using the checker on the DepositGuard tenant page, or advise them to log in to their portal. Any formal queries or disputes should go through the portal workflow to maintain a proper audit trail.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2 class="cta-title">Set up your agency account today</h2>
+    <p class="cta-subtitle">Join letting agents and property managers across Ireland who use DepositGuard to manage deposit protection professionally, compliantly, and for free.</p>
+    <div class="cta-buttons">
+      <button class="btn btn-white btn-lg" onclick="openRegisterModal('agent')">Register Agent Account</button>
+      <a href="portal.html" class="btn btn-ghost btn-lg">View Demo Portal</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="section-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo"><svg width="34" height="34" viewBox="0 0 38 38" fill="none"><path d="M19 3L5 9V20C5 27.7 11.2 34.9 19 37C26.8 34.9 33 27.7 33 20V9L19 3Z" fill="rgba(255,255,255,0.1)"/><path d="M14 19L17.5 22.5L24.5 15.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-text" style="color:white;">Deposit<span style="color:var(--teal-light);">Guard</span></span></a>
+        <p>Ireland's trusted custodial rental deposit protection scheme. Not-for-profit. RTB approved.</p>
+      </div>
+      <div class="footer-col"><h4>People</h4><a href="tenant.html">For Tenants</a><a href="landlord.html">For Landlords</a><a href="agent.html" style="color:var(--teal-light);">For Agents</a></div>
+      <div class="footer-col"><h4>Services</h4><a href="portal.html">Register a Deposit</a><a href="portal.html">Request Release</a><a href="portal.html">Dispute Centre</a><a href="tenant.html#checker">Check Deposit Status</a></div>
+      <div class="footer-col"><h4>Support</h4><a href="#">Contact Us</a><a href="index.html#rtb-info">FAQs</a><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a><a href="#">GDPR Information</a></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 DepositGuard Ireland. Not-for-profit scheme operated under oversight of the Residential Tenancies Board.</p>
+      <div class="rtb-badge"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>RTB Approved Scheme</span></div>
+    </div>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="login-modal" onclick="closeModalOutside(event,'login-modal')">
+  <div class="modal modal-md">
+    <div class="modal-header"><div class="modal-title">Sign In to DepositGuard</div><button class="modal-close" onclick="closeModal('login-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="form-grid"><div class="form-group full"><label>Email Address</label><input type="email" placeholder="your@email.com" id="login-email"></div><div class="form-group full"><label>Password</label><input type="password" placeholder="Your password"></div></div>
+      <div style="text-align:right;margin-top:0.5rem;"><a href="#" onclick="openForgotModal();return false;" style="color:var(--teal);font-size:0.875rem;text-decoration:none;">Forgot your password?</a></div>
+      <p style="font-size:0.8rem;color:var(--slate);margin-top:1rem;padding:0.875rem 1rem;background:var(--off-white);border-radius:var(--r-sm);">🔒 256-bit encrypted session. Passwords never stored in plain text.</p>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('login-modal')">Cancel</button><button class="btn btn-primary" onclick="submitLogin()">Sign In →</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="forgot-modal" onclick="closeModalOutside(event,'forgot-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-header"><div class="modal-title">Password Recovery</div><button class="modal-close" onclick="closeModal('forgot-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <p style="font-size:0.9rem;color:var(--slate);margin-bottom:1.25rem;">Enter your registered email and we will send a secure password reset link.</p>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com" id="forgot-email"></div>
+      <p style="font-size:0.8rem;color:var(--slate-light);margin-top:1rem;">Your username is your registered email address. Need help? <a href="#" style="color:var(--teal);">Contact support.</a></p>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('forgot-modal')">Cancel</button><button class="btn btn-primary" onclick="submitForgot()">Send Reset Link</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="register-modal" onclick="closeModalOutside(event,'register-modal')">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title" id="reg-title">Create Agent Account</div><button class="modal-close" onclick="closeModal('register-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="role-btn-row three" style="margin-bottom:1.75rem;">
+        <button class="btn btn-outline" id="role-tenant"   onclick="setRole('tenant')"  >🏠 Tenant</button>
+        <button class="btn btn-outline" id="role-landlord" onclick="setRole('landlord')">🔑 Landlord</button>
+        <button class="btn btn-primary" id="role-agent"    onclick="setRole('agent')"   >🏢 Agent</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="First name" id="reg-first"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Last name" id="reg-last"></div>
+        <div class="form-group full"><label>Email Address</label><input type="email" placeholder="your@email.com" id="reg-email"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+353 XX XXX XXXX"></div>
+        <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+        <div class="form-group full" id="field-pps" style="display:none;"><label>PPS Number <span style="color:var(--teal);font-size:0.72rem;font-weight:600;margin-left:6px;">Required</span></label><input type="text" placeholder="e.g. 1234567AB" maxlength="9"><div class="gdpr-note">Required for identity verification. Stored securely and encrypted. <a href="#">GDPR policy.</a></div></div>
+        <div class="form-group full" id="field-passport" style="display:none;"><label>Passport Number <span style="color:var(--slate-light);font-size:0.72rem;margin-left:6px;">Alternative to PPS</span></label><input type="text" placeholder="Passport number"><div class="gdpr-note">Stored securely for identity verification only.</div></div>
+        <div class="form-group full" id="field-landlord-pps" style="display:none;"><label>PPS Number <span style="color:var(--slate-light);font-size:0.72rem;margin-left:6px;">Optional</span></label><input type="text" placeholder="e.g. 1234567AB" maxlength="9"><div class="gdpr-note">May be required by the RTB. Can be added later. <a href="#">GDPR information.</a></div></div>
+        <div class="form-group full" id="field-company"><label>Agency / Company Name</label><input type="text" placeholder="Your agency or company name"></div>
+        <div class="form-group full"><label>Password</label><input type="password" placeholder="Minimum 8 characters"></div>
+        <div class="form-group full"><label>Confirm Password</label><input type="password" placeholder="Repeat password"></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-top:1.25rem;font-size:0.82rem;color:var(--slate);">
+        <input type="checkbox" id="reg-terms" style="width:auto;margin-top:3px;flex-shrink:0;">
+        <label for="reg-terms" style="text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer;">I agree to DepositGuard's <a href="#" style="color:var(--teal);">Terms of Service</a> and <a href="#" style="color:var(--teal);">Privacy Policy</a>. I understand how my data is processed under GDPR.</label>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('register-modal')">Cancel</button><button class="btn btn-primary" onclick="submitRegister()">Create Account →</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="success-modal" onclick="closeModalOutside(event,'success-modal')">
+  <div class="modal modal-sm"><div class="modal-body"><div class="success-animation" id="success-body"></div></div><div class="modal-actions" style="justify-content:center;"><button class="btn btn-primary" onclick="closeModal('success-modal')">Done</button></div></div>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-bubble">
+  <button class="chatbot-btn" onclick="toggleChatbot()" title="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+</div>
+<div class="chatbot-window" id="chatbot-window">
+  <div class="chatbot-header">
+    <div style="width:36px;height:36px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+    <div><h4>DepositGuard Help</h4><p>Agent support</p></div>
+    <button onclick="toggleChatbot()" style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;margin-left:auto;display:flex;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="chatbot-msgs" id="chatbot-msgs"><div class="chat-msg bot">👋 Hi! I can help with agent account queries, portfolio management, and deposit questions.</div></div>
+  <div class="chat-suggestions" id="chat-suggestions">
+    <button class="chat-suggestion" onclick="chatAsk('How do I add a landlord to my account?')">Add landlord</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I register a deposit as an agent?')">Register deposit</button>
+    <button class="chat-suggestion" onclick="chatAsk('Can I initiate a release on behalf of my landlord?')">Initiate release</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I handle a counter-proposal?')">Counter-proposal</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I reset my password?')">Reset password</button>
+    <button class="chat-suggestion" onclick="chatAsk('Is the agent account free?')">Pricing</button>
+  </div>
+  <div class="chatbot-input-row">
+    <input type="text" placeholder="Ask a question..." id="chatbot-input" onkeydown="if(event.key==='Enter')chatSend()">
+    <button class="chatbot-send" onclick="chatSend()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<script>
+  function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function closeModalOutside(e,id) { if(e.target===e.currentTarget)closeModal(id); }
+  function openLoginModal()        { openModal('login-modal'); }
+  function openForgotModal()       { closeModal('login-modal'); openModal('forgot-modal'); }
+  function openRegisterModal(r)    { setRole(r||'agent'); openModal('register-modal'); }
+  function showSuccess(t,s,r) {
+    document.getElementById('success-body').innerHTML=`<div class="success-checkmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="success-title">${t}</div><div class="success-subtitle">${s}</div>${r?'<div class="success-ref">'+r+'</div>':''}`;
+    openModal('success-modal');
+  }
+  function submitLogin() {
+    const e=document.getElementById('login-email').value;
+    if(!e){alert('Please enter your email.');return;}
+    closeModal('login-modal'); window.location.href='portal.html';
+  }
+  function submitForgot() {
+    const e=document.getElementById('forgot-email').value;
+    if(!e){alert('Please enter your email.');return;}
+    closeModal('forgot-modal');
+    showSuccess('Reset Email Sent','A password reset link has been sent to '+e+'. The link expires in 2 hours.',null);
+  }
+  function setRole(role) {
+    ['tenant','landlord','agent'].forEach(r=>{document.getElementById('role-'+r).className='btn '+(r===role?'btn-primary':'btn-outline');});
+    document.getElementById('field-pps').style.display         =role==='tenant'  ?'':'none';
+    document.getElementById('field-passport').style.display    =role==='tenant'  ?'':'none';
+    document.getElementById('field-landlord-pps').style.display=role==='landlord'?'':'none';
+    document.getElementById('field-company').style.display     =role==='agent'   ?'':'none';
+    const titles={tenant:'Create Tenant Account',landlord:'Create Landlord Account',agent:'Create Agent Account'};
+    document.getElementById('reg-title').textContent=titles[role];
+  }
+  function submitRegister() {
+    const f=document.getElementById('reg-first').value, e=document.getElementById('reg-email').value;
+    if(!f||!e){alert('Please fill in all required fields.');return;}
+    if(!document.getElementById('reg-terms').checked){alert('Please agree to the Terms of Service.');return;}
+    closeModal('register-modal');
+    showSuccess('Agent Account Created!','Welcome, '+f+'! A verification email has been sent to '+e+'. Once verified you can start adding landlords to your portfolio.','ACC-'+Math.floor(100000+Math.random()*900000));
+  }
+  const chatResponses={
+    'add landlord':'To add a landlord, go to the "Landlords" section in your agent portal and click "Invite Landlord". They will receive an email to link their account to yours.',
+    'landlord':    'To add a landlord, go to the "Landlords" section in your agent portal and click "Invite Landlord". They will receive an email to link their account to yours.',
+    'register':    'Log in to your agent portal, click "Register Deposit", select the landlord from your linked list, and complete the property and tenant details. Eircode lookup is built in.',
+    'initiate':    'Yes — as an agent you can initiate releases on behalf of any linked landlord. Go to the deposit in your portfolio, click "Manage", and submit a release proposal.',
+    'counter':     'When a counter-proposal arrives you will be notified immediately. Log in to the portal and choose to accept, counter again, or escalate to a formal RTB dispute.',
+    'password':    'Click "Forgot your password?" on the Sign In screen to receive a secure reset link by email.',
+    'log in':      'Your username is your registered email address. Check Caps Lock is off. Use password reset if needed.',
+    'login':       'Your username is your registered email address. Check Caps Lock is off. Use password reset if needed.',
+    'free':        'Yes — agent accounts are completely free. No fees of any kind. The scheme is not-for-profit.',
+    'pricing':     'Completely free for agents. No registration, per-deposit, or release fees.',
+    'limit':       'No limit on properties, landlords, or deposits on an agent account.',
+    'dispute':     'DepositGuard refers disputes to the RTB. You will receive all correspondence through the portal and can upload evidence directly.',
+    'report':      'Go to "Reports" in your agent portal to download portfolio summaries and deposit activity logs in CSV format.',
+  };
+  function toggleChatbot(){document.getElementById('chatbot-window').classList.toggle('open');}
+  function chatAsk(q){document.getElementById('chatbot-input').value=q;chatSend();}
+  function chatSend(){
+    const inp=document.getElementById('chatbot-input'),msgs=document.getElementById('chatbot-msgs');
+    const q=inp.value.trim();if(!q)return;
+    const uEl=document.createElement('div');uEl.className='chat-msg user';uEl.textContent=q;msgs.appendChild(uEl);
+    inp.value='';document.getElementById('chat-suggestions').style.display='none';
+    setTimeout(()=>{
+      const bEl=document.createElement('div');bEl.className='chat-msg bot';
+      const lq=q.toLowerCase();let resp='I\'m not sure about that. Email support@depositguard.ie for help.';
+      for(const[k,v]of Object.entries(chatResponses)){if(lq.includes(k)){resp=v;break;}}
+      bEl.textContent=resp;msgs.appendChild(bEl);msgs.scrollTop=msgs.scrollHeight;
+    },600);
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+  setRole('agent');
+</script>
+</body>
+</html>

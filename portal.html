@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Portal — DepositGuard Ireland</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body { padding-top: 68px; background: var(--off-white); }
+
+    /* ---- PORTAL SHELL ---- */
+    .portal-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 2rem;
+      min-height: calc(100vh - 68px);
+      align-items: start;
+    }
+
+    /* ---- LOGIN GATE ---- */
+    #login-gate {
+      min-height: calc(100vh - 68px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .login-gate-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 3rem 2.5rem;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+    .login-gate-icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: var(--teal-pale);
+      border: 2px solid var(--teal);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+    }
+    .login-gate-icon svg { width: 30px; height: 30px; color: var(--teal); }
+    .login-gate-card h2 { font-size: 1.6rem; color: var(--navy); margin-bottom: 0.5rem; }
+    .login-gate-card p  { font-size: 0.9rem; color: var(--slate); margin-bottom: 2rem; line-height: 1.6; }
+
+    /* ---- SIDEBAR ---- */
+    .portal-sidebar {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .sidebar-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--slate-light);
+      padding: 0.875rem 1rem 0.4rem;
+    }
+
+    /* ---- PORTAL MAIN ---- */
+    .portal-main { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    /* ---- VIEW PANELS ---- */
+    .portal-view { display: none; }
+    .portal-view.active { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    /* ---- PAGE HEADER ---- */
+    .portal-page-header {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .portal-page-title   { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--navy); }
+    .portal-page-sub     { font-size: 0.85rem; color: var(--slate); margin-top: 0.2rem; }
+
+    /* ---- WORKFLOW PANEL ---- */
+    .workflow-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .workflow-card-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .wf-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--r-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .wf-icon.teal   { background: var(--teal-pale); }
+    .wf-icon.gold   { background: var(--gold-pale); }
+    .wf-icon.indigo { background: var(--indigo-pale); }
+    .wf-icon svg    { width: 24px; height: 24px; }
+    .wf-icon.teal   svg { color: var(--teal); }
+    .wf-icon.gold   svg { color: var(--gold); }
+    .wf-icon.indigo svg { color: var(--indigo); }
+    .workflow-card-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--navy); }
+    .workflow-card-sub   { font-size: 0.85rem; color: var(--slate); margin-top: 0.15rem; }
+    .workflow-card-body  { padding: 2rem; }
+
+    /* ---- STEPPER LABELS ---- */
+    .stepper-label-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.3rem 0 1.5rem;
+    }
+    .stepper-label-row span {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex: 1;
+      text-align: center;
+    }
+    .stepper-label-row span:first-child { text-align: left; }
+    .stepper-label-row span:last-child  { text-align: right; }
+
+    /* ---- RELEASE CARDS ---- */
+    .release-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .release-party {
+      border-radius: var(--r);
+      border: 1.5px solid var(--border);
+      padding: 1.5rem;
+    }
+    .release-party.landlord-side { background: var(--gold-pale);    border-color: rgba(201,145,42,0.3); }
+    .release-party.tenant-side   { background: var(--teal-pale);    border-color: rgba(14,140,106,0.3); }
+    .release-party-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+
+    /* ---- SPLIT SUMMARY ---- */
+    .split-summary {
+      background: var(--teal-pale);
+      border: 1px solid rgba(14,140,106,0.2);
+      border-radius: var(--r);
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .split-summary-title { font-family: 'DM Serif Display', serif; font-size: 1.05rem; color: var(--navy); margin-bottom: 1.25rem; }
+    .split-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    .split-box {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      padding: 1rem;
+      text-align: center;
+    }
+    .split-box-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slate); margin-bottom: 0.3rem; }
+    .split-box-val   { font-family: 'DM Serif Display', serif; font-size: 1.5rem; }
+
+    /* ---- COUNTER PROPOSAL ---- */
+    .counter-section {
+      background: var(--off-white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+    .counter-section-title { font-weight: 600; color: var(--navy); margin-bottom: 1rem; font-size: 0.95rem; }
+
+    /* ---- EIRCODE ---- */
+    .eircode-wrapper { position: relative; }
+    .eircode-results {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: white;
+      border: 1.5px solid var(--teal); border-top: none;
+      border-radius: 0 0 var(--r-sm) var(--r-sm);
+      z-index: 100; max-height: 180px; overflow-y: auto;
+      display: none;
+    }
+    .eircode-results.open { display: block; }
+    .eircode-result-item {
+      padding: 0.625rem 1rem; font-size: 0.875rem;
+      cursor: pointer; border-bottom: 1px solid var(--border); color: var(--navy);
+    }
+    .eircode-result-item:hover { background: var(--teal-pale); }
+
+    /* ---- INITIATOR TOGGLE ---- */
+    .initiator-toggle {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .initiator-toggle button { flex: 1; }
+
+    /* ---- NOTIFICATION PANEL ---- */
+    .notif-panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .notif-panel-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--navy);
+    }
+    .notif-panel-body { padding: 0.5rem 1.5rem; }
+
+    /* ---- DEMO NOTICE ---- */
+    .demo-notice {
+      background: var(--indigo-pale);
+      border: 1px solid rgba(79,70,229,0.2);
+      border-radius: var(--r-sm);
+      padding: 0.875rem 1.25rem;
+      font-size: 0.82rem;
+      color: var(--indigo);
+      display: flex;
+      gap: 0.625rem;
+      align-items: center;
+    }
+    .demo-notice svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+      .portal-shell { grid-template-columns: 1fr; }
+      .portal-sidebar { position: static; }
+      .release-grid  { grid-template-columns: 1fr; }
+      .split-row     { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <svg width="36" height="36" viewBox="0 0 38 38" fill="none">
+        <path d="M19 3L5 9V20C5 27.7 11.2 34.9 19 37C26.8 34.9 33 27.7 33 20V9L19 3Z" fill="#0B1F3A"/>
+        <path d="M19 5L7 10.5V20C7 26.8 12.4 33.2 19 35.2C25.6 33.2 31 26.8 31 20V10.5L19 5Z" fill="#0E8C6A" opacity="0.35"/>
+        <path d="M14 19L17.5 22.5L24.5 15.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-text">Deposit<span>Guard</span></span>
+    </a>
+    <div class="nav-links">
+      <div class="nav-dropdown">
+        <a>People ▾</a>
+        <div class="nav-dropdown-menu">
+          <a href="tenant.html">For Tenants</a>
+          <a href="landlord.html">For Landlords</a>
+          <a href="agent.html">For Agents</a>
+        </div>
+      </div>
+      <a href="index.html#how-it-works">How It Works</a>
+      <a href="index.html#protection">Protection</a>
+      <a href="index.html#rtb-info">RTB Rules</a>
+      <a href="portal.html" class="active-nav">My Portal</a>
+    </div>
+    <div class="nav-cta" id="nav-cta-area">
+      <button class="btn btn-outline" onclick="showLoginGate()">Sign In</button>
+      <button class="btn btn-primary" onclick="openRegisterModal()">Register Free</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===========================
+     LOGIN GATE
+     =========================== -->
+<div id="login-gate">
+  <div class="login-gate-card">
+    <div class="login-gate-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2>Sign in to your portal</h2>
+    <p>Access your deposits, manage releases, and track the status of your protection in real time.</p>
+    <div class="form-grid" style="text-align:left;margin-bottom:1.25rem;">
+      <div class="form-group full"><label>Email Address</label><input type="email" id="gate-email" placeholder="your@email.com"></div>
+      <div class="form-group full"><label>Password</label><input type="password" id="gate-password" placeholder="Your password"></div>
+    </div>
+    <div style="text-align:right;margin-bottom:1.25rem;">
+      <a href="#" onclick="openForgotModal();return false;" style="color:var(--teal);font-size:0.875rem;text-decoration:none;">Forgot your password?</a>
+    </div>
+    <!-- DEMO ROLE BUTTONS -->
+    <div style="margin-bottom:1rem;">
+      <p style="font-size:0.78rem;color:var(--slate-light);margin-bottom:0.625rem;text-align:left;">Demo — sign in as:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
+        <button class="btn btn-outline" style="font-size:0.78rem;" onclick="demoLogin('tenant')">🏠 Tenant</button>
+        <button class="btn btn-outline" style="font-size:0.78rem;" onclick="demoLogin('landlord')">🔑 Landlord</button>
+        <button class="btn btn-outline" style="font-size:0.78rem;" onclick="demoLogin('agent')">🏢 Agent</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()">Sign In →</button>
+    <p style="font-size:0.8rem;color:var(--slate-light);margin-top:1.25rem;">Don't have an account? <a href="#" onclick="openRegisterModal();return false;" style="color:var(--teal);">Register free</a></p>
+    <div style="margin-top:1.25rem;padding:0.75rem 1rem;background:var(--off-white);border-radius:var(--r-sm);font-size:0.78rem;color:var(--slate);">🔒 256-bit encrypted session. Passwords never stored in plain text.</div>
+  </div>
+</div>
+
+<!-- ===========================
+     PORTAL (shown after login)
+     =========================== -->
+<div id="portal-shell" style="display:none;">
+  <div class="portal-shell">
+
+    <!-- SIDEBAR -->
+    <div class="portal-sidebar">
+      <div class="sidebar-user" id="sidebar-user-card">
+        <div class="avatar avatar-md avatar-teal" id="sidebar-avatar">SO</div>
+        <div>
+          <div class="sidebar-user-name" id="sidebar-name">Seán O'Brien</div>
+          <div class="sidebar-user-role" id="sidebar-role">Tenant Account</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">Main</div>
+      <a class="sidebar-link active" onclick="showView('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a class="sidebar-link" onclick="showView('deposits')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        My Deposits
+      </a>
+
+      <div class="sidebar-section-label">Actions</div>
+      <a class="sidebar-link" onclick="showView('register-deposit')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Register Deposit
+      </a>
+      <a class="sidebar-link" onclick="showView('release')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+        Release Deposit
+      </a>
+      <a class="sidebar-link" onclick="showView('dispute')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Dispute Centre
+      </a>
+
+      <div class="sidebar-section-label">Account</div>
+      <a class="sidebar-link" onclick="showView('notifications')" id="notif-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Notifications
+        <span class="sidebar-badge" id="notif-badge">2</span>
+      </a>
+      <a class="sidebar-link" onclick="showView('documents')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Documents
+      </a>
+      <a class="sidebar-link" onclick="showView('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        My Profile
+      </a>
+      <a class="sidebar-link" onclick="doLogout()" style="margin-top:0.5rem;color:var(--danger);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="portal-main">
+
+      <!-- ==================== DASHBOARD ==================== -->
+      <div class="portal-view active" id="view-dashboard">
+        <div class="portal-page-header">
+          <div>
+            <div class="portal-page-title" id="dash-greeting">Good evening, Seán</div>
+            <div class="portal-page-sub">Here's your deposit overview</div>
+          </div>
+          <button class="btn btn-primary" onclick="showView('register-deposit')">+ Register Deposit</button>
+        </div>
+
+        <div class="demo-notice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Demo mode — this dashboard is only visible after signing in. Data shown is for illustration purposes.
+        </div>
+
+        <!-- METRICS -->
+        <div id="dash-metrics" style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;"></div>
+
+        <!-- DEPOSITS TABLE -->
+        <div class="data-table">
+          <div class="table-header">
+            <div class="table-title">Active Deposits</div>
+            <button class="btn btn-primary btn-sm" onclick="showView('register-deposit')">+ New</button>
+          </div>
+          <div id="dash-deposits-table"></div>
+        </div>
+
+        <!-- NOTIFICATIONS PREVIEW -->
+        <div class="notif-panel">
+          <div class="notif-panel-header">Recent Notifications</div>
+          <div class="notif-panel-body" id="dash-notifs"></div>
+        </div>
+      </div>
+
+      <!-- ==================== MY DEPOSITS ==================== -->
+      <div class="portal-view" id="view-deposits">
+        <div class="portal-page-header">
+          <div><div class="portal-page-title">My Deposits</div><div class="portal-page-sub">All registered deposit protection records</div></div>
+          <button class="btn btn-primary" onclick="showView('register-deposit')">+ Register Deposit</button>
+        </div>
+        <div class="data-table">
+          <div id="deposits-full-table"></div>
+        </div>
+      </div>
+
+      <!-- ==================== REGISTER DEPOSIT ==================== -->
+      <div class="portal-view" id="view-register-deposit">
+        <div class="portal-page-header">
+          <div><div class="portal-page-title">Register a Deposit</div><div class="portal-page-sub">Secure a new deposit in three steps</div></div>
+        </div>
+        <div class="workflow-card">
+          <div class="workflow-card-header">
+            <div class="wf-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <div><div class="workflow-card-title">Submit &amp; Secure Your Deposit</div><div class="workflow-card-sub">Register tenancy details and pay securely</div></div>
+          </div>
+          <div class="workflow-card-body">
+            <!-- STEPPER -->
+            <div class="stepper" id="dep-stepper">
+              <div class="step-item"><div class="step-dot active" id="ds1">1</div><div class="step-line" id="dl1"></div></div>
+              <div class="step-item"><div class="step-dot pending" id="ds2">2</div><div class="step-line" id="dl2"></div></div>
+              <div class="step-item" style="flex:0;"><div class="step-dot pending" id="ds3">3</div></div>
+            </div>
+            <div class="stepper-label-row">
+              <span>Tenancy Details</span><span style="text-align:center;">Deposit &amp; Payment</span><span>Confirm</span>
+            </div>
+
+            <!-- STEP 1 -->
+            <div id="dep-step1">
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label>Property Address</label>
+                  <div class="eircode-wrapper">
+                    <input type="text" id="dep-address" placeholder="Start typing address or Eircode…" oninput="eircodeSearch(this.value,'dep-eircode-results','dep-address')" autocomplete="off">
+                    <div class="eircode-results" id="dep-eircode-results"></div>
+                  </div>
+                  <div class="gdpr-note">🔍 Eircode lookup — start typing to search Irish addresses</div>
+                </div>
+                <div class="form-group"><label>Tenancy Start Date</label><input type="date" id="dep-start-date"></div>
+                <div class="form-group"><label>Tenancy Type</label>
+                  <select id="dep-type"><option>Fixed-term lease</option><option>Part 4 tenancy</option><option>Student accommodation</option></select>
+                </div>
+                <div class="form-group"><label>Landlord Full Name</label><input type="text" placeholder="As on lease" id="dep-landlord-name"></div>
+                <div class="form-group"><label>Landlord Email</label><input type="email" placeholder="landlord@email.com" id="dep-landlord-email"></div>
+                <div class="form-group"><label>Tenant Full Name</label><input type="text" placeholder="As on lease" id="dep-tenant-name"></div>
+                <div class="form-group"><label>Tenant Email</label><input type="email" placeholder="tenant@email.com" id="dep-tenant-email"></div>
+                <div class="form-group"><label>Lease Duration</label>
+                  <select><option>6 months</option><option>12 months</option><option selected>12 months</option><option>18 months</option><option>24 months</option><option>Open-ended</option></select>
+                </div>
+                <div class="form-group"><label>Agent / Property Manager <span style="font-size:0.72rem;color:var(--slate-light);font-weight:400;">(optional)</span></label><input type="text" placeholder="Agent name or company" id="dep-agent"></div>
+              </div>
+              <div class="form-actions"><button class="btn btn-primary" onclick="depStep(2)">Continue to Payment →</button></div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div id="dep-step2" style="display:none;">
+              <div class="form-grid">
+                <div class="form-group"><label>Monthly Rent (€)</label><div class="euro-input"><input type="number" placeholder="0.00" id="dep-rent" oninput="updateDepCalc()"></div></div>
+                <div class="form-group"><label>Deposit Amount (€)</label><div class="euro-input"><input type="number" placeholder="0.00" id="dep-amount" oninput="checkDepLimit()"></div>
+                  <div style="font-size:0.75rem;color:var(--slate-light);" id="dep-limit-msg">Maximum 1 month's rent under Irish law</div>
+                </div>
+                <div class="form-group full">
+                  <div style="background:var(--teal-pale);border:1px solid rgba(14,140,106,0.2);border-radius:var(--r-sm);padding:1rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;">
+                    <div><div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate);margin-bottom:0.25rem;">Monthly Rent</div><div style="font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--navy);" id="calc-rent">€0</div></div>
+                    <div><div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate);margin-bottom:0.25rem;">Max Deposit</div><div style="font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--navy);" id="calc-max">€0</div></div>
+                    <div><div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate);margin-bottom:0.25rem;">Service Fee</div><div style="font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--teal);">€0.00</div></div>
+                  </div>
+                </div>
+                <div class="form-group full"><label>Payment Method</label>
+                  <select id="dep-pay-method"><option>Bank transfer (SEPA)</option><option>Debit/Credit card</option></select>
+                </div>
+                <div class="form-group"><label>Account Holder Name</label><input type="text" placeholder="As on bank account"></div>
+                <div class="form-group"><label>IBAN</label><input type="text" placeholder="IE29 AIBK 9311 5212 3456 78"></div>
+              </div>
+              <div style="margin-top:1.5rem;border:1px solid var(--border);border-radius:var(--r-sm);overflow:hidden;">
+                <div style="padding:0.875rem 1.25rem;background:var(--off-white);font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate);">Payment Summary</div>
+                <div style="padding:1rem 1.25rem;">
+                  <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.9rem;"><span style="color:var(--slate);">Deposit amount</span><span id="sum-dep" style="font-weight:600;">€0.00</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.9rem;"><span style="color:var(--slate);">DepositGuard fee</span><span style="color:var(--teal);font-weight:600;">€0.00 (Free)</span></div>
+                  <div style="display:flex;justify-content:space-between;padding:0.75rem 0;font-size:1rem;"><span style="font-weight:700;color:var(--navy);">Total to pay</span><span id="sum-total" style="font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--navy);">€0.00</span></div>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-outline" onclick="depStep(1)">← Back</button>
+                <button class="btn btn-primary" onclick="depStep(3)">Review &amp; Confirm →</button>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div id="dep-step3" style="display:none;">
+              <div class="alert alert-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Review all details carefully. Once submitted, changes require both parties to agree.</div>
+              <div style="border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.5rem;">
+                <div style="padding:1rem 1.5rem;background:var(--off-white);font-weight:700;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate);">Registration Summary</div>
+                <div style="padding:1.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                  <div><div style="font-size:0.7rem;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Property</div><div style="font-size:0.9rem;color:var(--navy);" id="conf-address">—</div></div>
+                  <div><div style="font-size:0.7rem;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Start Date</div><div style="font-size:0.9rem;color:var(--navy);" id="conf-date">—</div></div>
+                  <div><div style="font-size:0.7rem;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Landlord</div><div style="font-size:0.9rem;color:var(--navy);" id="conf-landlord">—</div></div>
+                  <div><div style="font-size:0.7rem;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Tenant</div><div style="font-size:0.9rem;color:var(--navy);" id="conf-tenant">—</div></div>
+                  <div><div style="font-size:0.7rem;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Deposit Amount</div><div style="font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--teal);" id="conf-amount">€0.00</div></div>
+                  <div><div style="font-size:0.7rem;color:var(--slate);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;">Payment Method</div><div style="font-size:0.9rem;color:var(--navy);" id="conf-payment">—</div></div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:0.75rem;padding:1rem;background:var(--off-white);border-radius:var(--r-sm);margin-bottom:1.5rem;">
+                <input type="checkbox" id="dep-terms" style="width:auto;margin-top:3px;flex-shrink:0;">
+                <label for="dep-terms" style="text-transform:none;letter-spacing:0;font-weight:400;font-size:0.875rem;cursor:pointer;">I confirm all details are correct and agree to the <a href="#" style="color:var(--teal);">DepositGuard Terms &amp; Conditions</a> and the requirements of the Residential Tenancies Act.</label>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-outline" onclick="depStep(2)">← Back</button>
+                <button class="btn btn-primary" onclick="submitDeposit()">Submit &amp; Pay Deposit</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== RELEASE DEPOSIT ==================== -->
+      <div class="portal-view" id="view-release">
+        <div class="portal-page-header">
+          <div><div class="portal-page-title">Release Deposit</div><div class="portal-page-sub">Initiate or respond to an end-of-tenancy release</div></div>
+        </div>
+
+        <div class="workflow-card">
+          <div class="workflow-card-header">
+            <div class="wf-icon gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></div>
+            <div><div class="workflow-card-title">Deposit Release Workflow</div><div class="workflow-card-sub">Either party can initiate. Both must agree — or propose an alternative.</div></div>
+          </div>
+          <div class="workflow-card-body">
+
+            <div class="alert alert-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Deposit <strong>DG-2024-08471</strong> · 14 Rathmines Road, Dublin 6 · <strong>€2,400 protected</strong></div>
+
+            <!-- WHO IS INITIATING -->
+            <div style="margin-bottom:1.5rem;">
+              <label style="display:block;margin-bottom:0.625rem;">Who is initiating this release?</label>
+              <div class="initiator-toggle">
+                <button class="btn btn-primary" id="init-ll" onclick="setInitiator('landlord')">🔑 Landlord / Agent</button>
+                <button class="btn btn-outline" id="init-ten" onclick="setInitiator('tenant')">🏠 Tenant</button>
+              </div>
+            </div>
+
+            <!-- LANDLORD/AGENT INITIATES -->
+            <div id="ll-initiate-panel">
+              <div class="release-grid">
+                <div class="release-party landlord-side">
+                  <div class="release-party-header">
+                    <div class="avatar avatar-md avatar-gold">MB</div>
+                    <div><div style="font-weight:600;font-size:0.95rem;color:var(--navy);">Margaret Brennan</div><div style="font-size:0.75rem;color:var(--slate);">Landlord · Initiating</div></div>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0.875rem;"><label>Return to Tenant (€)</label><div class="euro-input"><input type="number" value="1600" id="ll-return" oninput="updateSplit()"></div></div>
+                  <div class="form-group" style="margin-bottom:0.875rem;"><label>Landlord Claims (€)</label><div class="euro-input"><input type="number" value="800" id="ll-claim" oninput="updateSplit()"></div></div>
+                  <div class="form-group"><label>Reason for Deductions</label><textarea rows="3">Damage to bathroom tiles, replacement of broken blinds, professional cleaning required.</textarea></div>
+                  <div style="margin-top:1rem;"><button class="btn btn-gold btn-full" onclick="landlordSendsRelease()">Send Release Request to Tenant</button></div>
+                </div>
+                <div class="release-party tenant-side">
+                  <div class="release-party-header">
+                    <div class="avatar avatar-md avatar-teal">SO</div>
+                    <div><div style="font-weight:600;font-size:0.95rem;color:var(--navy);">Seán O'Brien</div><div style="font-size:0.75rem;color:var(--slate);">Tenant · Awaiting notification</div></div>
+                  </div>
+                  <div style="background:rgba(255,255,255,0.6);border:1px solid rgba(14,140,106,0.15);border-radius:var(--r-sm);padding:1.25rem;text-align:center;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 0.75rem;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <p style="font-size:0.85rem;color:var(--slate);line-height:1.6;">Tenant will receive an email notification and has <strong>10 days</strong> to respond — agree, counter-propose, or dispute.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TENANT INITIATES -->
+            <div id="ten-initiate-panel" style="display:none;">
+              <div class="release-grid">
+                <div class="release-party tenant-side">
+                  <div class="release-party-header">
+                    <div class="avatar avatar-md avatar-teal">SO</div>
+                    <div><div style="font-weight:600;font-size:0.95rem;color:var(--navy);">Seán O'Brien</div><div style="font-size:0.75rem;color:var(--slate);">Tenant · Initiating</div></div>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0.875rem;"><label>Amount I expect returned (€)</label><div class="euro-input"><input type="number" value="2400" id="ten-expect" oninput="updateSplitTenant()"></div></div>
+                  <div class="form-group" style="margin-bottom:0.875rem;"><label>I agree to deductions of (€)</label><div class="euro-input"><input type="number" value="0" id="ten-deduct" oninput="updateSplitTenant()"></div></div>
+                  <div class="form-group"><label>Notes to Landlord</label><textarea rows="3" placeholder="e.g. Tenancy ended, keys returned. Requesting full deposit return."></textarea></div>
+                  <div style="margin-top:1rem;"><button class="btn btn-success btn-full" onclick="tenantSendsRelease()">Send Release Request to Landlord</button></div>
+                </div>
+                <div class="release-party landlord-side">
+                  <div class="release-party-header">
+                    <div class="avatar avatar-md avatar-gold">MB</div>
+                    <div><div style="font-weight:600;font-size:0.95rem;color:var(--navy);">Margaret Brennan</div><div style="font-size:0.75rem;color:var(--slate);">Landlord · Awaiting notification</div></div>
+                  </div>
+                  <div style="background:rgba(255,255,255,0.6);border:1px solid rgba(201,145,42,0.15);border-radius:var(--r-sm);padding:1.25rem;text-align:center;">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 0.75rem;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <p style="font-size:0.85rem;color:var(--slate);line-height:1.6;">Landlord / agent will receive an email notification and has <strong>10 days</strong> to respond — agree, counter-propose, or dispute.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SPLIT SUMMARY -->
+            <div class="split-summary">
+              <div class="split-summary-title">Proposed Release Split</div>
+              <div class="split-row">
+                <div class="split-box"><div class="split-box-label">To Landlord</div><div class="split-box-val" id="split-ll" style="color:var(--gold);">€800</div></div>
+                <div class="split-box"><div class="split-box-label">To Tenant</div><div class="split-box-val" id="split-ten" style="color:var(--teal);">€1,600</div></div>
+                <div class="split-box"><div class="split-box-label">Total Protected</div><div class="split-box-val" style="color:var(--navy);">€2,400</div></div>
+              </div>
+            </div>
+
+            <!-- RESPONSE PANEL (shown when responding) -->
+            <div id="response-panel" style="display:none;margin-top:1.5rem;">
+              <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:1rem;">Respond to Release Request</div>
+              <div style="background:var(--gold-pale);border:1px solid rgba(201,145,42,0.2);border-radius:var(--r);padding:1.25rem;margin-bottom:1.25rem;">
+                <div style="font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate);margin-bottom:0.75rem;">Proposal from Landlord</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:0.875rem;">
+                  <div><div style="font-size:0.72rem;color:var(--slate);">Return to you</div><div style="font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--teal);">€1,600</div></div>
+                  <div><div style="font-size:0.72rem;color:var(--slate);">Landlord claims</div><div style="font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--gold);">€800</div></div>
+                </div>
+                <div style="font-size:0.85rem;color:var(--slate);">Reason: Damage to bathroom tiles, replacement of broken blinds, professional cleaning required.</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0.625rem;margin-bottom:1.25rem;">
+                <label style="display:flex;align-items:center;gap:0.75rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.9rem;cursor:pointer;padding:0.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--r-sm);transition:border-color 0.2s;" id="resp-accept-lbl">
+                  <input type="radio" name="resp" value="accept" style="width:auto;" onchange="showRespPanel('accept')"> <strong>Accept</strong> — agree to the landlord's proposal
+                </label>
+                <label style="display:flex;align-items:center;gap:0.75rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.9rem;cursor:pointer;padding:0.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--r-sm);transition:border-color 0.2s;" id="resp-counter-lbl">
+                  <input type="radio" name="resp" value="counter" style="width:auto;" onchange="showRespPanel('counter')"> <strong>Counter-Propose</strong> — suggest a different split with reason
+                </label>
+                <label style="display:flex;align-items:center;gap:0.75rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.9rem;cursor:pointer;padding:0.75rem 1rem;border:1.5px solid var(--border);border-radius:var(--r-sm);transition:border-color 0.2s;" id="resp-dispute-lbl">
+                  <input type="radio" name="resp" value="dispute" style="width:auto;" onchange="showRespPanel('dispute')"> <strong>Dispute</strong> — refer to RTB adjudication
+                </label>
+              </div>
+
+              <!-- ACCEPT -->
+              <div class="counter-section" id="panel-accept" style="display:none;">
+                <div class="counter-section-title">Confirm acceptance</div>
+                <div class="alert alert-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>You are agreeing to receive €1,600. The landlord will receive €800. Funds released within 5 working days.</div>
+                <button class="btn btn-success" onclick="finaliseRelease('accept')">Confirm &amp; Release Deposit</button>
+              </div>
+
+              <!-- COUNTER -->
+              <div class="counter-section" id="panel-counter" style="display:none;">
+                <div class="counter-section-title">Your Counter-Proposal</div>
+                <div class="form-grid">
+                  <div class="form-group"><label>I agree landlord retains (€)</label><div class="euro-input"><input type="number" placeholder="0.00" id="counter-ll" oninput="updateCounter()"></div></div>
+                  <div class="form-group"><label>I expect to receive (€)</label><div class="euro-input"><input type="number" id="counter-ten" placeholder="0.00" readonly></div></div>
+                  <div class="form-group full"><label>Reason for counter-proposal</label><textarea rows="3" placeholder="Explain which deductions you agree with and which you dispute, and why…"></textarea></div>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" onclick="finaliseRelease('counter')">Send Counter-Proposal to Landlord</button></div>
+              </div>
+
+              <!-- DISPUTE -->
+              <div class="counter-section" id="panel-dispute" style="display:none;">
+                <div class="counter-section-title">Raise Formal Dispute — RTB Referral</div>
+                <p style="font-size:0.875rem;color:var(--slate);margin-bottom:1rem;line-height:1.6;">Your dispute will be referred to the Residential Tenancies Board for independent adjudication. The deposit remains protected until a binding determination is issued. This process typically takes up to 90 days.</p>
+                <div class="form-group" style="margin-bottom:1rem;"><label>Grounds for Dispute</label><textarea rows="4" placeholder="Provide full details of the deductions you are disputing and your reasons…"></textarea></div>
+                <button class="btn btn-danger" onclick="finaliseRelease('dispute')">Refer to RTB Adjudication</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DISPUTE CENTRE ==================== -->
+      <div class="portal-view" id="view-dispute">
+        <div class="portal-page-header">
+          <div><div class="portal-page-title">Dispute Centre</div><div class="portal-page-sub">Manage formal deposit disputes</div></div>
+        </div>
+        <div class="workflow-card">
+          <div class="workflow-card-header">
+            <div class="wf-icon indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+            <div><div class="workflow-card-title">Open Disputes</div><div class="workflow-card-sub">Disputes are referred to the Residential Tenancies Board</div></div>
+          </div>
+          <div class="workflow-card-body">
+            <div class="alert alert-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>You have no open disputes at this time. If a release request cannot be agreed, use the <strong>Release Deposit</strong> workflow to raise a formal dispute.</div>
+            <div style="background:var(--off-white);border:1px solid var(--border);border-radius:var(--r);padding:2rem;text-align:center;">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--slate-light)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 1rem;display:block;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:0.5rem;">No active disputes</div>
+              <p style="font-size:0.875rem;color:var(--slate);">All your deposits are either protected or in the release negotiation process. Disputes are only raised when proposals cannot be agreed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== NOTIFICATIONS ==================== -->
+      <div class="portal-view" id="view-notifications">
+        <div class="portal-page-header">
+          <div><div class="portal-page-title">Notifications</div><div class="portal-page-sub">Your recent deposit activity</div></div>
+          <button class="btn btn-outline btn-sm" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div class="notif-panel">
+          <div class="notif-panel-body" id="full-notifs" style="padding:0.5rem 1.5rem;"></div>
+        </div>
+      </div>
+
+      <!-- ==================== DOCUMENTS ==================== -->
+      <div class="portal-view" id="view-documents">
+        <div class="portal-page-header">
+          <div><div class="portal-page-title">Documents</div><div class="portal-page-sub">Certificates, correspondence, and evidence</div></div>
+        </div>
+        <div class="data-table">
+          <div class="table-header"><div class="table-title">Your Documents</div></div>
+          <table>
+            <thead><tr><th>Document</th><th>Deposit Ref</th><th>Type</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Deposit Protection Certificate</td><td class="mono">DG-2024-08471</td><td><span class="status-pill pill-active">Certificate</span></td><td>16 Sep 2023</td><td><button class="btn btn-outline btn-sm">Download</button></td></tr>
+              <tr><td>Deposit Confirmation Email</td><td class="mono">DG-2024-08471</td><td><span class="status-pill pill-released">Email</span></td><td>15 Sep 2023</td><td><button class="btn btn-outline btn-sm">View</button></td></tr>
+              <tr><td>Deposit Protection Certificate</td><td class="mono">DG-2022-04123</td><td><span class="status-pill pill-released">Certificate</span></td><td>01 Mar 2022</td><td><button class="btn btn-outline btn-sm">Download</button></td></tr>
+              <tr><td>Release Confirmation</td><td class="mono">DG-2022-04123</td><td><span class="status-pill pill-released">Release</span></td><td>28 Feb 2023</td><td><button class="btn btn-outline btn-sm">Download</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== PROFILE ==================== -->
+      <div class="portal-view" id="view-profile">
+        <div class="portal-page-header">
+          <div><div class="portal-page-title">My Profile</div><div class="portal-page-sub">Manage your account details</div></div>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+        </div>
+        <div class="workflow-card">
+          <div class="workflow-card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>First Name</label><input type="text" id="prof-first" value="Seán"></div>
+              <div class="form-group"><label>Last Name</label><input type="text" id="prof-last" value="O'Brien"></div>
+              <div class="form-group full"><label>Email Address</label><input type="email" id="prof-email" value="sean.obrien@email.ie"></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" value="+353 87 123 4567"></div>
+              <div class="form-group"><label>Date of Birth</label><input type="date" value="1990-05-14"></div>
+              <div class="form-group full" id="prof-pps-row">
+                <label>PPS Number</label>
+                <input type="password" value="1234567AB" id="prof-pps">
+                <div class="gdpr-note">Your PPS number is stored securely with AES-256 encryption and is never shared with third parties. <a href="#" style="color:var(--teal);">GDPR policy.</a></div>
+              </div>
+              <div class="form-group full">
+                <label>Change Password</label>
+                <input type="password" placeholder="New password (leave blank to keep current)">
+              </div>
+              <div class="form-group full">
+                <label>Confirm New Password</label>
+                <input type="password" placeholder="Repeat new password">
+              </div>
+            </div>
+            <div style="margin-top:1.5rem;padding:1.25rem;background:var(--off-white);border-radius:var(--r-sm);border:1px solid var(--border);">
+              <div style="font-weight:600;color:var(--navy);font-size:0.9rem;margin-bottom:0.5rem;">Email Notifications</div>
+              <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                <label style="display:flex;align-items:center;gap:0.75rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.875rem;cursor:pointer;"><input type="checkbox" checked style="width:auto;"> Deposit registration confirmations</label>
+                <label style="display:flex;align-items:center;gap:0.75rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.875rem;cursor:pointer;"><input type="checkbox" checked style="width:auto;"> Release request notifications</label>
+                <label style="display:flex;align-items:center;gap:0.75rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.875rem;cursor:pointer;"><input type="checkbox" checked style="width:auto;"> Counter-proposal alerts</label>
+                <label style="display:flex;align-items:center;gap:0.75rem;text-transform:none;letter-spacing:0;font-weight:400;font-size:0.875rem;cursor:pointer;"><input type="checkbox" checked style="width:auto;"> Dispute and adjudication updates</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end portal-main -->
+  </div><!-- end portal-shell -->
+</div><!-- end portal-shell wrapper -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- FORGOT PASSWORD -->
+<div class="modal-overlay" id="forgot-modal" onclick="closeModalOutside(event,'forgot-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-header"><div class="modal-title">Password Recovery</div><button class="modal-close" onclick="closeModal('forgot-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <p style="font-size:0.9rem;color:var(--slate);margin-bottom:1.25rem;">Enter your registered email and we'll send a secure password reset link. Your username is always your registered email address.</p>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com" id="forgot-email"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('forgot-modal')">Cancel</button><button class="btn btn-primary" onclick="submitForgot()">Send Reset Link</button></div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="modal-overlay" id="register-modal" onclick="closeModalOutside(event,'register-modal')">
+  <div class="modal modal-lg">
+    <div class="modal-header"><div class="modal-title" id="reg-title">Create Your Account</div><button class="modal-close" onclick="closeModal('register-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="modal-body">
+      <div class="role-btn-row three" style="margin-bottom:1.75rem;">
+        <button class="btn btn-primary" id="role-tenant"   onclick="setRole('tenant')"  >🏠 Tenant</button>
+        <button class="btn btn-outline" id="role-landlord" onclick="setRole('landlord')">🔑 Landlord</button>
+        <button class="btn btn-outline" id="role-agent"    onclick="setRole('agent')"   >🏢 Agent</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="First name" id="reg-first"></div>
+        <div class="form-group"><label>Last Name</label> <input type="text" placeholder="Last name"  id="reg-last"></div>
+        <div class="form-group full"><label>Email Address</label><input type="email" placeholder="your@email.com" id="reg-email"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+353 XX XXX XXXX"></div>
+        <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+        <div class="form-group full" id="field-pps">
+          <label>PPS Number <span style="color:var(--teal);font-size:0.72rem;font-weight:600;margin-left:6px;">Required</span></label>
+          <input type="text" placeholder="e.g. 1234567AB" maxlength="9">
+          <div class="gdpr-note">Required for identity verification under the Residential Tenancies Act. Encrypted and never shared. You may provide a passport number instead. <a href="#">GDPR policy.</a></div>
+        </div>
+        <div class="form-group full" id="field-passport">
+          <label>Passport Number <span style="color:var(--slate-light);font-size:0.72rem;margin-left:6px;">Alternative to PPS</span></label>
+          <input type="text" placeholder="Passport number">
+          <div class="gdpr-note">Stored securely for identity verification only.</div>
+        </div>
+        <div class="form-group full" id="field-landlord-pps" style="display:none;">
+          <label>PPS Number <span style="color:var(--slate-light);font-size:0.72rem;margin-left:6px;">Optional</span></label>
+          <input type="text" placeholder="e.g. 1234567AB" maxlength="9">
+          <div class="gdpr-note">May be required by the RTB. Can be added to your profile later. Encrypted. <a href="#">GDPR information.</a></div>
+        </div>
+        <div class="form-group full" id="field-company" style="display:none;"><label>Agency / Company Name</label><input type="text" placeholder="Agency name"></div>
+        <div class="form-group full"><label>Password</label><input type="password" placeholder="Minimum 8 characters"></div>
+        <div class="form-group full"><label>Confirm Password</label><input type="password" placeholder="Repeat password"></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-top:1.25rem;font-size:0.82rem;color:var(--slate);">
+        <input type="checkbox" id="reg-terms" style="width:auto;margin-top:3px;flex-shrink:0;">
+        <label for="reg-terms" style="text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer;">I agree to DepositGuard's <a href="#" style="color:var(--teal);">Terms of Service</a> and <a href="#" style="color:var(--teal);">Privacy Policy</a>. I understand my data rights under GDPR.</label>
+      </div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('register-modal')">Cancel</button><button class="btn btn-primary" onclick="submitRegister()">Create Account →</button></div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="modal-overlay" id="success-modal" onclick="closeModalOutside(event,'success-modal')">
+  <div class="modal modal-sm"><div class="modal-body"><div class="success-animation" id="success-body"></div></div><div class="modal-actions" style="justify-content:center;"><button class="btn btn-primary" onclick="closeModal('success-modal')">Done</button></div></div>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-bubble">
+  <button class="chatbot-btn" onclick="toggleChatbot()" title="Help &amp; Support">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+</div>
+<div class="chatbot-window" id="chatbot-window">
+  <div class="chatbot-header">
+    <div style="width:36px;height:36px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+    <div><h4>DepositGuard Help</h4><p>Portal support</p></div>
+    <button onclick="toggleChatbot()" style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;margin-left:auto;display:flex;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="chatbot-msgs" id="chatbot-msgs"><div class="chat-msg bot">👋 Hi! I can help with portal questions, deposit queries, and account issues.</div></div>
+  <div class="chat-suggestions" id="chat-suggestions">
+    <button class="chat-suggestion" onclick="chatAsk('How do I register a deposit?')">Register deposit</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I initiate a release?')">Initiate release</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I reset my password?')">Reset password</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I make a counter-proposal?')">Counter-proposal</button>
+    <button class="chat-suggestion" onclick="chatAsk('How long does a release take?')">Release time</button>
+  </div>
+  <div class="chatbot-input-row">
+    <input type="text" placeholder="Ask a question..." id="chatbot-input" onkeydown="if(event.key==='Enter')chatSend()">
+    <button class="chatbot-send" onclick="chatSend()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+/* =================== DATA =================== */
+const USERS = {
+  tenant:   { name:'Seán O\'Brien',       role:'Tenant Account',   initials:'SO', avatarClass:'avatar-teal'   },
+  landlord: { name:'Margaret Brennan',    role:'Landlord Account', initials:'MB', avatarClass:'avatar-gold'   },
+  agent:    { name:'Dublin Properties Ltd',role:'Agent Account',   initials:'DP', avatarClass:'avatar-indigo' },
+};
+const DEPOSITS_BY_ROLE = {
+  tenant: [
+    { ref:'DG-2024-08471', address:'14 Rathmines Rd, D6', amount:'€2,400', date:'15 Sep 2023', status:'active',  statusLabel:'Protected',      action:'release' },
+    { ref:'DG-2022-04123', address:'7 Parnell St, D1',    amount:'€1,800', date:'01 Mar 2022', status:'released',statusLabel:'Released',        action:'view' },
+  ],
+  landlord: [
+    { ref:'DG-2024-08471', address:'14 Rathmines Rd, D6', tenant:'S. O\'Brien', amount:'€2,400', date:'15 Sep 2023', status:'pending', statusLabel:'Release Pending', action:'release' },
+    { ref:'DG-2024-07210', address:'8 Sandymount Ave, D4',tenant:'A. Murphy',  amount:'€2,800', date:'01 Jun 2024', status:'active',  statusLabel:'Protected',       action:'view' },
+    { ref:'DG-2023-05991', address:'22 Clontarf Rd, D3',  tenant:'P. Kelly',   amount:'€2,400', date:'12 Jan 2023', status:'active',  statusLabel:'Protected',       action:'view' },
+  ],
+  agent: [
+    { ref:'DG-2024-08471', address:'14 Rathmines Rd',  landlord:'M. Brennan', tenant:'S. O\'Brien', amount:'€2,400', date:'15 Sep 2023', status:'pending', statusLabel:'Release', action:'release' },
+    { ref:'DG-2024-07210', address:'8 Sandymount Ave', landlord:'M. Brennan', tenant:'A. Murphy',   amount:'€2,800', date:'01 Jun 2024', status:'active',  statusLabel:'Protected',action:'view' },
+    { ref:'DG-2024-09001', address:'3 Leeson St',      landlord:'T. Walsh',   tenant:'C. Ryan',     amount:'€2,600', date:'20 Aug 2024', status:'pending', statusLabel:'Release', action:'release' },
+    { ref:'DG-2023-05991', address:'22 Clontarf Rd',   landlord:'F. Doyle',   tenant:'P. Kelly',    amount:'€2,400', date:'12 Jan 2023', status:'active',  statusLabel:'Protected',action:'view' },
+  ],
+};
+const NOTIFS_BY_ROLE = {
+  tenant: [
+    { type:'gold', title:'Release requested by landlord', desc:'Margaret Brennan requested a release for DG-2024-08471 — €800 deduction claimed', time:'2 days ago', unread:true },
+    { type:'green', title:'Deposit successfully protected', desc:'€2,400 secured for 14 Rathmines Road', time:'14 months ago', unread:false },
+  ],
+  landlord: [
+    { type:'gold', title:'Tenant has not yet responded', desc:'DG-2024-08471 — Release request sent 2 days ago. 8 days remaining.', time:'2 days ago', unread:true },
+    { type:'green', title:'New deposit received', desc:'€2,800 for 8 Sandymount Avenue now protected — Ref DG-2024-07210', time:'3 months ago', unread:false },
+  ],
+  agent: [
+    { type:'gold', title:'Release pending — DG-2024-08471', desc:'Tenant has not responded to landlord release request. 8 days remaining.', time:'2 days ago', unread:true },
+    { type:'gold', title:'Release pending — DG-2024-09001', desc:'3 Leeson Street — landlord awaiting tenant response.', time:'3 days ago', unread:true },
+    { type:'green', title:'New deposit registered', desc:'DG-2024-09001 — 3 Leeson Street, €2,600 now protected.', time:'1 week ago', unread:false },
+    { type:'green', title:'Release completed', desc:'DG-2022-04123 — Funds released to all parties.', time:'1 year ago', unread:false },
+  ],
+};
+
+let currentRole = 'tenant';
+
+/* =================== AUTH =================== */
+function demoLogin(role) {
+  document.getElementById('gate-email').value = role + '@demo.depositguard.ie';
+  document.getElementById('gate-password').value = 'Demo1234!';
+  currentRole = role;
+  doLogin();
+}
+function doLogin() {
+  const e = document.getElementById('gate-email').value;
+  if (!e) { alert('Please enter your email address.'); return; }
+  // determine role from email or default
+  if (e.includes('landlord')) currentRole = 'landlord';
+  else if (e.includes('agent')) currentRole = 'agent';
+  else if (e.includes('tenant')) currentRole = 'tenant';
+  activatePortal();
+}
+function activatePortal() {
+  const u = USERS[currentRole];
+  document.getElementById('login-gate').style.display    = 'none';
+  document.getElementById('portal-shell').style.display = 'block';
+  // update sidebar
+  document.getElementById('sidebar-avatar').textContent  = u.initials;
+  document.getElementById('sidebar-avatar').className    = 'avatar avatar-md ' + u.avatarClass;
+  document.getElementById('sidebar-name').textContent    = u.name;
+  document.getElementById('sidebar-role').textContent    = u.role;
+  // update nav
+  document.getElementById('nav-cta-area').innerHTML = `<span style="font-size:0.85rem;color:var(--slate);font-weight:500;">${u.name}</span><button class="btn btn-outline" onclick="doLogout()">Sign Out</button>`;
+  // greeting
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('dash-greeting').textContent = greet + ', ' + u.name.split(' ')[0];
+  buildDashboard();
+  showView('dashboard');
+}
+function doLogout() {
+  document.getElementById('portal-shell').style.display = 'none';
+  document.getElementById('login-gate').style.display   = 'flex';
+  document.getElementById('nav-cta-area').innerHTML = `<button class="btn btn-outline" onclick="showLoginGate()">Sign In</button><button class="btn btn-primary" onclick="openRegisterModal()">Register Free</button>`;
+  document.getElementById('gate-email').value    = '';
+  document.getElementById('gate-password').value = '';
+}
+function showLoginGate() {
+  document.getElementById('login-gate').style.display = 'flex';
+  document.getElementById('portal-shell').style.display = 'none';
+}
+
+/* =================== DASHBOARD BUILD =================== */
+function buildDashboard() {
+  const deps   = DEPOSITS_BY_ROLE[currentRole];
+  const notifs = NOTIFS_BY_ROLE[currentRole];
+  const unread = notifs.filter(n => n.unread).length;
+
+  // badge
+  const badge = document.getElementById('notif-badge');
+  badge.textContent = unread;
+  badge.style.display = unread > 0 ? 'inline' : 'none';
+
+  // metrics
+  const active   = deps.filter(d => d.status === 'active').length;
+  const pending  = deps.filter(d => d.status === 'pending').length;
+  const total    = deps.filter(d => d.status !== 'released').reduce((s,d) => s + parseFloat(d.amount.replace('€','').replace(',','')), 0);
+  const mDiv = document.getElementById('dash-metrics');
+  mDiv.innerHTML = buildMetrics(currentRole, active, pending, total);
+
+  // deposits table
+  document.getElementById('dash-deposits-table').innerHTML = buildTable(deps, currentRole, 3);
+  document.getElementById('deposits-full-table').innerHTML = buildTable(deps, currentRole, 99);
+
+  // notifications
+  document.getElementById('dash-notifs').innerHTML    = buildNotifs(notifs, 2);
+  document.getElementById('full-notifs').innerHTML    = buildNotifs(notifs, 99);
+}
+
+function buildMetrics(role, active, pending, total) {
+  const fmt = n => '€' + n.toLocaleString('en-IE');
+  if (role === 'agent') {
+    return `
+      <div class="metric-card"><div class="metric-label">Managed Properties</div><div class="metric-value">24</div><div class="metric-sub">In portfolio</div><div class="metric-badge success">● Active</div></div>
+      <div class="metric-card"><div class="metric-label">Total Protected</div><div class="metric-value">${fmt(total)}</div><div class="metric-sub">Ring-fenced</div><div class="metric-badge success">● Safe</div></div>
+      <div class="metric-card"><div class="metric-label">Releases Pending</div><div class="metric-value">${pending}</div><div class="metric-sub">Awaiting response</div><div class="metric-badge ${pending>0?'warning':'success'}">● ${pending>0?'Action needed':'All clear'}</div></div>`;
+  }
+  return `
+    <div class="metric-card"><div class="metric-label">Protected Deposits</div><div class="metric-value">${active}</div><div class="metric-sub">Active ${role === 'landlord' ? 'tenancies' : 'tenancy'}</div><div class="metric-badge success">● Secured</div></div>
+    <div class="metric-card"><div class="metric-label">Total Value</div><div class="metric-value">${fmt(total)}</div><div class="metric-sub">Ring-fenced account</div><div class="metric-badge success">● Safe</div></div>
+    <div class="metric-card"><div class="metric-label">Pending Actions</div><div class="metric-value">${pending}</div><div class="metric-sub">${pending > 0 ? 'Needs response' : 'All clear'}</div><div class="metric-badge ${pending>0?'warning':'success'}">● ${pending>0?'Pending':'Clear'}</div></div>`;
+}
+
+function buildTable(deps, role, limit) {
+  const isAgent    = role === 'agent';
+  const isLandlord = role === 'landlord';
+  const rows = deps.slice(0, limit).map(d => {
+    const pill = d.status === 'active'
+      ? `<span class="status-pill pill-active"><span class="status-dot-sm"></span>${d.statusLabel}</span>`
+      : d.status === 'pending'
+      ? `<span class="status-pill pill-pending"><span class="status-dot-sm"></span>${d.statusLabel}</span>`
+      : `<span class="status-pill pill-released">${d.statusLabel}</span>`;
+    const action = d.action === 'release'
+      ? `<button class="btn btn-outline btn-sm" onclick="showView('release')">Release →</button>`
+      : `<button class="btn btn-outline btn-sm">View</button>`;
+    const extra = isAgent
+      ? `<td>${d.landlord}</td><td>${d.tenant}</td>`
+      : isLandlord
+      ? `<td>${d.tenant}</td>`
+      : '';
+    return `<tr><td class="mono">${d.ref}</td><td>${d.address}</td>${extra}<td style="font-weight:600;">${d.amount}</td><td>${d.date}</td><td>${pill}</td><td>${action}</td></tr>`;
+  }).join('');
+  const extraHdr = isAgent
+    ? '<th>Landlord</th><th>Tenant</th>'
+    : isLandlord
+    ? '<th>Tenant</th>'
+    : '';
+  return `<table><thead><tr><th>Reference</th><th>Property</th>${extraHdr}<th>Amount</th><th>Start Date</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function buildNotifs(notifs, limit) {
+  return notifs.slice(0, limit).map(n => {
+    const icon = n.type === 'gold'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const actionBtn = n.unread && n.type === 'gold'
+      ? `<button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="showView('release')">Respond</button>`
+      : '';
+    return `<div class="notification-item"><div class="notif-icon ${n.type}">${icon}</div><div class="notif-content"><div class="notif-title">${n.title}${n.unread?'&nbsp;<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--danger);margin-left:4px;vertical-align:middle;"></span>':''}</div><div class="notif-desc">${n.desc}</div><div class="notif-time">${n.time}</div></div>${actionBtn}</div>`;
+  }).join('');
+}
+
+function markAllRead() {
+  NOTIFS_BY_ROLE[currentRole].forEach(n => n.unread = false);
+  buildDashboard();
+}
+
+/* =================== VIEW SWITCHER =================== */
+function showView(name) {
+  document.querySelectorAll('.portal-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const links = document.querySelectorAll('.sidebar-link');
+  const map = { dashboard:0, deposits:1, 'register-deposit':2, release:3, dispute:4, notifications:5, documents:6, profile:7 };
+  if (map[name] !== undefined && links[map[name]]) links[map[name]].classList.add('active');
+}
+
+/* =================== DEPOSIT WORKFLOW =================== */
+function depStep(n) {
+  for (let i=1;i<=3;i++) {
+    document.getElementById('dep-step'+i).style.display = 'none';
+    const dot = document.getElementById('ds'+i);
+    dot.className = 'step-dot ' + (i<n?'done':i===n?'active':'pending');
+    dot.innerHTML = i<n?'✓':i;
+  }
+  for (let i=1;i<=2;i++) document.getElementById('dl'+i).className = 'step-line'+(i<n?' done':'');
+  if (n === 3) {
+    document.getElementById('conf-address').textContent = document.getElementById('dep-address').value || '—';
+    document.getElementById('conf-landlord').textContent = document.getElementById('dep-landlord-name').value || '—';
+    document.getElementById('conf-tenant').textContent   = document.getElementById('dep-tenant-name').value || '—';
+    const amt = parseFloat(document.getElementById('dep-amount').value) || 0;
+    document.getElementById('conf-amount').textContent = '€' + amt.toFixed(2);
+    const d = document.getElementById('dep-start-date').value;
+    document.getElementById('conf-date').textContent = d ? new Date(d).toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric'}) : '—';
+    document.getElementById('conf-payment').textContent = document.getElementById('dep-pay-method').value || '—';
+  }
+  document.getElementById('dep-step'+n).style.display = 'block';
+}
+function updateDepCalc() {
+  const r = parseFloat(document.getElementById('dep-rent').value) || 0;
+  document.getElementById('calc-rent').textContent = '€' + r.toFixed(2);
+  document.getElementById('calc-max').textContent  = '€' + r.toFixed(2);
+}
+function checkDepLimit() {
+  const a = parseFloat(document.getElementById('dep-amount').value) || 0;
+  const r = parseFloat(document.getElementById('dep-rent').value) || 0;
+  document.getElementById('sum-dep').textContent   = '€' + a.toFixed(2);
+  document.getElementById('sum-total').textContent = '€' + a.toFixed(2);
+  const msg = document.getElementById('dep-limit-msg');
+  if (r > 0 && a > r) { msg.style.color = 'var(--danger)'; msg.textContent = '⚠ Exceeds legal maximum of 1 month\'s rent (€' + r.toFixed(2) + ')'; }
+  else { msg.style.color = 'var(--slate-light)'; msg.textContent = 'Maximum 1 month\'s rent under Irish law'; }
+}
+function submitDeposit() {
+  if (!document.getElementById('dep-terms').checked) { alert('Please agree to the Terms & Conditions.'); return; }
+  closeModal('success-modal');
+  const ref = 'DG-' + new Date().getFullYear() + '-' + Math.floor(10000 + Math.random()*90000);
+  showSuccess('Deposit Registered!', 'Your deposit has been secured. Both parties will receive confirmation emails and a Deposit Protection Certificate.', ref);
+}
+
+/* =================== EIRCODE =================== */
+const SAMPLE_ADDRESSES = [
+  {e:'D06 XY28',a:'14 Rathmines Road, Rathmines, Dublin 6'},
+  {e:'D01 AB12',a:'7 Parnell Street, Dublin 1'},
+  {e:'D04 CD34',a:'8 Sandymount Avenue, Sandymount, Dublin 4'},
+  {e:'D03 EF56',a:'22 Clontarf Road, Clontarf, Dublin 3'},
+  {e:'D02 GH78',a:'3 Leeson Street Upper, Dublin 2'},
+  {e:'D08 IJ90',a:'45 Cork Street, Dublin 8'},
+  {e:'D14 KL12',a:'12 Dundrum Road, Dundrum, Dublin 14'},
+  {e:'D18 MN34',a:'6 Foxrock Avenue, Foxrock, Dublin 18'},
+  {e:'T12 AB34',a:'15 Patrick Street, Cork'},
+  {e:'V94 YP56',a:'8 O\'Connell Street, Limerick'},
+];
+function eircodeSearch(val, resultsId, inputId) {
+  const r = document.getElementById(resultsId);
+  if (val.length < 2) { r.classList.remove('open'); return; }
+  const matches = SAMPLE_ADDRESSES.filter(a =>
+    a.a.toLowerCase().includes(val.toLowerCase()) || a.e.toLowerCase().includes(val.toLowerCase())
+  );
+  if (!matches.length) { r.classList.remove('open'); return; }
+  r.innerHTML = matches.map(m =>
+    `<div class="eircode-result-item" onclick="selectEircode('${m.a}','${m.e}','${inputId}','${resultsId}')">${m.a} <span style="color:var(--teal);font-weight:600;font-size:0.8rem;">${m.e}</span></div>`
+  ).join('');
+  r.classList.add('open');
+}
+function selectEircode(addr, eircode, inputId, resultsId) {
+  document.getElementById(inputId).value = addr + ', ' + eircode;
+  document.getElementById(resultsId).classList.remove('open');
+}
+document.addEventListener('click', e => {
+  document.querySelectorAll('.eircode-results.open').forEach(r => {
+    if (!r.closest('.eircode-wrapper').contains(e.target)) r.classList.remove('open');
+  });
+});
+
+/* =================== RELEASE WORKFLOW =================== */
+function setInitiator(who) {
+  document.getElementById('init-ll').className  = 'btn ' + (who==='landlord'?'btn-primary':'btn-outline');
+  document.getElementById('init-ten').className = 'btn ' + (who==='tenant' ?'btn-primary':'btn-outline');
+  document.getElementById('ll-initiate-panel').style.display  = who==='landlord'?'block':'none';
+  document.getElementById('ten-initiate-panel').style.display = who==='tenant' ?'block':'none';
+  document.getElementById('response-panel').style.display     = 'none';
+}
+function updateSplit() {
+  const claim  = parseFloat(document.getElementById('ll-claim').value)  || 0;
+  const ret    = parseFloat(document.getElementById('ll-return').value) || 0;
+  document.getElementById('split-ll').textContent  = '€' + claim.toFixed(2);
+  document.getElementById('split-ten').textContent = '€' + ret.toFixed(2);
+}
+function updateSplitTenant() {
+  const deduct = parseFloat(document.getElementById('ten-deduct').value) || 0;
+  const expect = parseFloat(document.getElementById('ten-expect').value) || 0;
+  document.getElementById('split-ll').textContent  = '€' + deduct.toFixed(2);
+  document.getElementById('split-ten').textContent = '€' + expect.toFixed(2);
+}
+function landlordSendsRelease() {
+  showSuccess('Release Request Sent', 'The tenant has been notified and has 10 days to respond. You will receive an email when they reply.', 'REL-' + Math.floor(10000+Math.random()*90000));
+  // show response panel for demo
+  setTimeout(() => {
+    document.getElementById('ll-initiate-panel').style.display = 'none';
+    document.getElementById('response-panel').style.display = 'block';
+    setInitiator('tenant');
+  }, 500);
+}
+function tenantSendsRelease() {
+  showSuccess('Release Request Sent', 'The landlord has been notified and has 10 days to respond. You will receive an email when they reply.', 'REL-' + Math.floor(10000+Math.random()*90000));
+}
+function showRespPanel(type) {
+  ['accept','counter','dispute'].forEach(t => document.getElementById('panel-'+t).style.display = 'none');
+  document.getElementById('panel-'+type).style.display = 'block';
+}
+function updateCounter() {
+  const ll  = parseFloat(document.getElementById('counter-ll').value) || 0;
+  document.getElementById('counter-ten').value = (2400 - ll).toFixed(2);
+}
+function finaliseRelease(type) {
+  const msgs = {
+    accept:  ['Deposit Release Agreed!',   'Funds will be transferred within 5 working days.',           'REL-'],
+    counter: ['Counter-Proposal Sent',     'The landlord has 10 days to accept, counter, or dispute.',   'CPR-'],
+    dispute: ['Dispute Raised',            'Referred to RTB adjudication. Funds held securely pending determination.', 'DIS-'],
+  };
+  const m = msgs[type];
+  showSuccess(m[0], m[1], m[2] + Math.floor(10000+Math.random()*90000));
+}
+
+/* =================== PROFILE =================== */
+function saveProfile() {
+  const first = document.getElementById('prof-first').value;
+  showSuccess('Profile Updated', 'Your account details have been saved, ' + first + '.', null);
+}
+
+/* =================== MODALS =================== */
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target===e.currentTarget) closeModal(id); }
+function openForgotModal()    { openModal('forgot-modal'); }
+function openRegisterModal(r) { setRole(r||'tenant'); openModal('register-modal'); }
+
+function showSuccess(title, sub, ref) {
+  document.getElementById('success-body').innerHTML =
+    `<div class="success-checkmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+     <div class="success-title">${title}</div><div class="success-subtitle">${sub}</div>
+     ${ref?'<div class="success-ref">'+ref+'</div>':''}`;
+  openModal('success-modal');
+}
+function submitForgot() {
+  const e = document.getElementById('forgot-email').value;
+  if (!e) { alert('Please enter your email.'); return; }
+  closeModal('forgot-modal');
+  showSuccess('Reset Email Sent','A password reset link has been sent to '+e+'. The link expires in 2 hours.',null);
+}
+function setRole(role) {
+  ['tenant','landlord','agent'].forEach(r => {
+    document.getElementById('role-'+r).className = 'btn '+(r===role?'btn-primary':'btn-outline');
+  });
+  document.getElementById('field-pps').style.display          = role==='tenant'  ?'':'none';
+  document.getElementById('field-passport').style.display     = role==='tenant'  ?'':'none';
+  document.getElementById('field-landlord-pps').style.display = role==='landlord'?'':'none';
+  document.getElementById('field-company').style.display      = role==='agent'   ?'':'none';
+  const titles={tenant:'Create Tenant Account',landlord:'Create Landlord Account',agent:'Create Agent Account'};
+  document.getElementById('reg-title').textContent = titles[role];
+}
+function submitRegister() {
+  const f = document.getElementById('reg-first').value;
+  const e = document.getElementById('reg-email').value;
+  if (!f||!e) { alert('Please fill in all required fields.'); return; }
+  if (!document.getElementById('reg-terms').checked) { alert('Please agree to the Terms of Service.'); return; }
+  closeModal('register-modal');
+  showSuccess('Account Created!','Welcome, '+f+'! A verification email has been sent to '+e+'.','ACC-'+Math.floor(100000+Math.random()*900000));
+}
+
+/* =================== CHATBOT =================== */
+const chatResponses = {
+  'register':  'To register a deposit, click "Register Deposit" in the sidebar. You\'ll need the property address, tenancy details, and payment information. The tenant will be notified to verify.',
+  'initiate':  'Click "Release Deposit" in the sidebar, choose who is initiating, enter your proposed split with reasons, and send. The other party has 10 days to respond.',
+  'password':  'Click "Forgot your password?" on the sign-in screen. You\'ll receive a secure reset link by email valid for 2 hours.',
+  'log in':    'Your username is your registered email address. Check Caps Lock is off. Use the password reset if needed.',
+  'login':     'Your username is your registered email address. Check Caps Lock is off. Use the password reset if needed.',
+  'counter':   'In the Release workflow, choose "Counter-Propose", enter your alternative split, add a reason, and send. The other party then has 10 days to accept, counter again, or dispute.',
+  'release':   'Funds are released within 5 working days of both parties agreeing. The responding party has 10 days to reply to any request.',
+  'dispute':   'If proposals can\'t be agreed, choose "Dispute" in the Release workflow. The case is referred to RTB adjudication — typically resolved within 90 days. Funds stay protected throughout.',
+  'maximum':   'Under Irish law the maximum deposit is one month\'s rent. DepositGuard enforces this limit automatically.',
+  'interest':  'Interest on deposits is retained by DepositGuard to fund the not-for-profit scheme, keeping the service free.',
+  'secure':    'All deposits are held in ring-fenced client accounts, protected under Irish law and RTB oversight.',
+  'free':      'Yes — completely free for all users. The scheme is funded by interest on deposits held.',
+};
+function toggleChatbot() { document.getElementById('chatbot-window').classList.toggle('open'); }
+function chatAsk(q) { document.getElementById('chatbot-input').value = q; chatSend(); }
+function chatSend() {
+  const inp  = document.getElementById('chatbot-input');
+  const msgs = document.getElementById('chatbot-msgs');
+  const q = inp.value.trim(); if (!q) return;
+  const uEl = document.createElement('div'); uEl.className='chat-msg user'; uEl.textContent=q; msgs.appendChild(uEl);
+  inp.value=''; document.getElementById('chat-suggestions').style.display='none';
+  setTimeout(()=>{
+    const bEl=document.createElement('div'); bEl.className='chat-msg bot';
+    const lq=q.toLowerCase();
+    let resp='I\'m not sure about that. Email support@depositguard.ie for personal help.';
+    for(const[k,v] of Object.entries(chatResponses)){if(lq.includes(k)){resp=v;break;}}
+    bEl.textContent=resp; msgs.appendChild(bEl); msgs.scrollTop=msgs.scrollHeight;
+  },600);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+/* =================== INIT =================== */
+setRole('tenant');
+setInitiator('landlord');
+</script>
+</body>
+</html>

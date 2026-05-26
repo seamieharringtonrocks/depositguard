@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For Tenants — DepositGuard Ireland</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body { padding-top: 68px; }
+
+    /* HERO */
+    .tenant-hero {
+      background: var(--navy);
+      padding: 5rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .tenant-hero-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        radial-gradient(circle at 10% 60%, rgba(14,140,106,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 85% 20%, rgba(74,159,212,0.08) 0%, transparent 45%);
+    }
+    .tenant-hero-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .tenant-hero h1 {
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+    .tenant-hero p {
+      color: rgba(255,255,255,0.7);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin-bottom: 2rem;
+      line-height: 1.75;
+    }
+    .tenant-hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    /* CHECKER CARD on hero */
+    .checker-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--r);
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+    .checker-card h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+    .checker-card p {
+      font-size: 0.875rem;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 1.25rem;
+      line-height: 1.6;
+    }
+    .checker-card input {
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      color: var(--white);
+      border-radius: var(--r-sm);
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      width: 100%;
+      margin-bottom: 0.75rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+    }
+    .checker-card input::placeholder { color: rgba(255,255,255,0.35); }
+    .checker-card input:focus { outline: none; border-color: var(--teal-light); }
+    .checker-result-inline {
+      margin-top: 1rem;
+      padding: 0.875rem 1rem;
+      border-radius: var(--r-sm);
+      font-size: 0.875rem;
+      display: none;
+    }
+    .checker-result-inline.found     { background: var(--success-pale); color: var(--success); border: 1px solid rgba(39,103,73,0.25); }
+    .checker-result-inline.not-found { background: var(--danger-pale);  color: var(--danger);  border: 1px solid rgba(197,48,48,0.25); }
+
+    /* CONTENT SECTIONS */
+    .content-section       { padding: 5rem 2rem; }
+    .content-section.grey  { background: var(--off-white); }
+    .content-section.white { background: var(--white); }
+
+    /* FEATURE PANEL */
+    .feature-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 3rem;
+    }
+    .feature-panel.reverse { direction: rtl; }
+    .feature-panel.reverse > * { direction: ltr; }
+    .feature-panel-visual {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* STATUS TRACKER */
+    .status-tracker { display: flex; flex-direction: column; gap: 0.75rem; }
+    .tracker-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem 1rem;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--white);
+      transition: all 0.2s;
+    }
+    .tracker-item.active {
+      border-color: rgba(14,140,106,0.3);
+      background: var(--teal-pale);
+    }
+    .tracker-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tracker-icon.done    { background: var(--teal);   }
+    .tracker-icon.current { background: var(--navy);   }
+    .tracker-icon.pending { background: var(--border); }
+    .tracker-icon svg { width: 16px; height: 16px; color: white; }
+    .tracker-icon.pending svg { color: var(--slate-light); }
+    .tracker-label { font-size: 0.875rem; font-weight: 600; color: var(--navy); }
+    .tracker-sub   { font-size: 0.78rem;  color: var(--slate); margin-top: 0.1rem; }
+
+    /* WHAT HAPPENS NEXT CARDS */
+    .next-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; margin-top: 2.5rem; }
+    .next-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    .next-card-num {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: white;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .next-card h4 { font-family: 'DM Serif Display', serif; font-size: 1rem; color: var(--navy); margin-bottom: 0.4rem; }
+    .next-card p  { font-size: 0.85rem; color: var(--slate); line-height: 1.6; }
+
+    /* DEPOSIT DETAIL PANEL */
+    .deposit-detail {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+    .deposit-detail-header {
+      background: var(--navy);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .deposit-detail-header h4 { font-family: 'DM Serif Display', serif; color: var(--white); font-size: 1.05rem; }
+    .deposit-detail-body { padding: 1.5rem; }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key   { color: var(--slate); }
+    .detail-value { font-weight: 600; color: var(--navy); }
+
+    /* RIGHTS GRID */
+    .rights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+    .right-item {
+      display: flex;
+      gap: 0.875rem;
+      padding: 1.25rem;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+    }
+    .right-icon {
+      width: 38px; height: 38px;
+      border-radius: var(--r-sm);
+      background: var(--teal-pale);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .right-icon svg { width: 20px; height: 20px; color: var(--teal); }
+    .right-title { font-size: 0.875rem; font-weight: 600; color: var(--navy); margin-bottom: 0.2rem; }
+    .right-desc  { font-size: 0.8rem; color: var(--slate); line-height: 1.5; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .tenant-hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .feature-panel     { grid-template-columns: 1fr; gap: 2rem; }
+      .feature-panel.reverse { direction: ltr; }
+      .next-cards        { grid-template-columns: 1fr; }
+      .rights-grid       { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+      <svg width="36" height="36" viewBox="0 0 38 38" fill="none">
+        <path d="M19 3L5 9V20C5 27.7 11.2 34.9 19 37C26.8 34.9 33 27.7 33 20V9L19 3Z" fill="#0B1F3A"/>
+        <path d="M19 5L7 10.5V20C7 26.8 12.4 33.2 19 35.2C25.6 33.2 31 26.8 31 20V10.5L19 5Z" fill="#0E8C6A" opacity="0.35"/>
+        <path d="M14 19L17.5 22.5L24.5 15.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="logo-text">Deposit<span>Guard</span></span>
+    </a>
+    <div class="nav-links">
+      <div class="nav-dropdown">
+        <a class="active-nav">People ▾</a>
+        <div class="nav-dropdown-menu">
+          <a href="tenant.html"   style="color:var(--teal);font-weight:600;">For Tenants</a>
+          <a href="landlord.html">For Landlords</a>
+          <a href="agent.html">For Agents</a>
+        </div>
+      </div>
+      <a href="index.html#how-it-works">How It Works</a>
+      <a href="index.html#protection">Protection</a>
+      <a href="index.html#rtb-info">RTB Rules</a>
+      <a href="portal.html">My Portal</a>
+    </div>
+    <div class="nav-cta">
+      <button class="btn btn-outline" onclick="openLoginModal()">Sign In</button>
+      <button class="btn btn-primary" onclick="openRegisterModal('tenant')">Register Free</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="tenant-hero">
+  <div class="tenant-hero-bg"></div>
+  <div class="tenant-hero-inner">
+
+    <!-- LEFT -->
+    <div>
+      <div class="badge badge-teal">For Tenants</div>
+      <h1>Is your deposit protected?</h1>
+      <p>You should have received a Deposit Protection Certificate when your deposit was registered with DepositGuard. Use our checker to confirm your deposit is safe — or register today to get protected.</p>
+      <div class="tenant-hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="openRegisterModal('tenant')">Register Free</button>
+        <a href="portal.html" class="btn btn-ghost btn-lg">Go to My Portal</a>
+      </div>
+      <div style="margin-top:2rem;display:flex;gap:1.5rem;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:rgba(255,255,255,0.6);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Free to register
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:rgba(255,255,255,0.6);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Funds ring-fenced by law
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.85rem;color:rgba(255,255,255,0.6);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Dispute resolution included
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — CHECKER -->
+    <div id="checker">
+      <div class="checker-card">
+        <h3>Check Your Deposit</h3>
+        <p>Enter your deposit reference number or property address to check if your deposit is protected with us.</p>
+        <input type="text" id="hero-checker-input" placeholder="e.g. DG-2024-08471 or 14 Rathmines Road…">
+        <button class="btn btn-primary btn-full" onclick="runHeroCheck()">Check Now</button>
+        <div class="checker-result-inline" id="hero-checker-result"></div>
+        <div style="margin-top:1.25rem;padding:0.875rem 1rem;background:rgba(255,255,255,0.04);border-radius:var(--r-sm);border:1px solid rgba(255,255,255,0.08);">
+          <p style="font-size:0.78rem;color:rgba(255,255,255,0.5);margin-bottom:0;">
+            Can't find your deposit? It may be protected with another scheme. Contact your landlord or agent and ask for your Deposit Protection Certificate.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-inner">
+    <div class="trust-item">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      RTB Approved Scheme
+    </div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Your deposit is ring-fenced
+    </div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Free dispute resolution
+    </div>
+    <div class="trust-divider"></div>
+    <div class="trust-item">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Released within 5 working days
+    </div>
+  </div>
+</div>
+
+<!-- WHERE IS MY DEPOSIT -->
+<section class="content-section white">
+  <div class="section-inner">
+    <span class="section-label">Where Is My Deposit?</span>
+    <h2 class="section-title">Understanding your deposit protection</h2>
+    <div class="section-divider"></div>
+
+    <div class="feature-panel">
+      <!-- LEFT: tracker visual -->
+      <div class="feature-panel-visual">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--navy);margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);">
+          Your Deposit — Current Status
+        </div>
+        <div class="status-tracker">
+          <div class="tracker-item active">
+            <div class="tracker-icon done">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <div class="tracker-label">Deposit registered</div>
+              <div class="tracker-sub">DG-2024-08471 · 15 Sep 2023</div>
+            </div>
+          </div>
+          <div class="tracker-item active">
+            <div class="tracker-icon done">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div>
+              <div class="tracker-label">Payment received</div>
+              <div class="tracker-sub">€2,400 · 16 Sep 2023</div>
+            </div>
+          </div>
+          <div class="tracker-item active">
+            <div class="tracker-icon current">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div>
+              <div class="tracker-label">Held securely</div>
+              <div class="tracker-sub">Funds protected in ring-fenced account</div>
+            </div>
+          </div>
+          <div class="tracker-item">
+            <div class="tracker-icon pending">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <div>
+              <div class="tracker-label">End of tenancy release</div>
+              <div class="tracker-sub">Pending — initiated when tenancy ends</div>
+            </div>
+          </div>
+          <div class="tracker-item">
+            <div class="tracker-icon pending">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="tracker-label">Funds returned to you</div>
+              <div class="tracker-sub">Pending — within 5 working days of agreement</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: text -->
+      <div>
+        <h3 style="font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--navy);margin-bottom:1rem;">Step 1 — Check it is protected</h3>
+        <p style="font-size:0.95rem;color:var(--slate);line-height:1.75;margin-bottom:1.25rem;">
+          When your landlord or agent registers your deposit with DepositGuard, you will receive a <strong>Deposit Protection Certificate</strong> by email. This certificate confirms your money is held safely in a ring-fenced account.
+        </p>
+        <p style="font-size:0.95rem;color:var(--slate);line-height:1.75;margin-bottom:1.5rem;">
+          If you have not received a certificate, use the checker at the top of this page to search by reference number or property address.
+        </p>
+        <div class="alert alert-warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div><strong>Can't find your deposit?</strong> If our checker returns no result, contact your landlord or agent directly and ask for your Deposit Protection Certificate. If they cannot provide one, contact the RTB for advice.</div>
+        </div>
+        <a href="#checker" class="btn btn-primary mt-3">Check My Deposit Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW TO GET YOUR DEPOSIT BACK -->
+<section class="content-section grey">
+  <div class="section-inner">
+    <span class="section-label">End of Tenancy</span>
+    <h2 class="section-title">How do I get my deposit back?</h2>
+    <div class="section-divider"></div>
+    <p class="section-subtitle">Follow these steps at the end of your tenancy to ensure a smooth deposit return.</p>
+
+    <div style="margin-top:3rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start;">
+      <!-- STEPS -->
+      <div>
+        <div class="steps-vertical">
+          <div class="vstep">
+            <div class="vstep-left"><div class="vstep-num">1</div><div class="vstep-line"></div></div>
+            <div class="vstep-content">
+              <h4>End of tenancy</h4>
+              <p>When coming to the end of your tenancy, talk to your landlord or agent to agree an end date. Arrange a check-out inspection — ideally with both parties present and photos taken.</p>
+            </div>
+          </div>
+          <div class="vstep">
+            <div class="vstep-left"><div class="vstep-num">2</div><div class="vstep-line"></div></div>
+            <div class="vstep-content">
+              <h4>Initiate or await a release request</h4>
+              <p>Either you <em>or</em> your landlord can initiate the deposit release through the portal. You do not need to wait — as a tenant you can start the process yourself. Both parties will be notified immediately.</p>
+            </div>
+          </div>
+          <div class="vstep">
+            <div class="vstep-left"><div class="vstep-num">3</div><div class="vstep-line"></div></div>
+            <div class="vstep-content">
+              <h4>Review the proposal</h4>
+              <p>You have <strong>10 days</strong> to respond to any release request. You can review the proposed split and any deductions claimed before deciding your response.</p>
+            </div>
+          </div>
+          <div class="vstep">
+            <div class="vstep-left"><div class="vstep-num">4</div><div class="vstep-line"></div></div>
+            <div class="vstep-content">
+              <h4>Agree, counter-propose, or dispute</h4>
+              <p>You have three options: <strong>Agree</strong> to the proposed split and release. Make a <strong>Counter-Proposal</strong> — suggest an alternative amount with your reason. Or raise a <strong>Formal Dispute</strong> to refer the matter to RTB adjudication.</p>
+            </div>
+          </div>
+          <div class="vstep">
+            <div class="vstep-left"><div class="vstep-num">5</div></div>
+            <div class="vstep-content">
+              <h4>Funds returned</h4>
+              <p>Once agreed, your portion of the deposit is returned directly to your bank account within <strong>5 working days</strong>. If a dispute is raised, funds are held pending the RTB determination.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEPOSIT DETAIL + RESPONSE OPTIONS -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+        <div class="deposit-detail">
+          <div class="deposit-detail-header">
+            <h4>Your Active Deposit</h4>
+            <span class="status-pill pill-active"><span class="status-dot-sm"></span>Protected</span>
+          </div>
+          <div class="deposit-detail-body">
+            <div class="detail-row"><span class="detail-key">Reference</span><span class="detail-value" style="font-family:monospace;">DG-2024-08471</span></div>
+            <div class="detail-row"><span class="detail-key">Property</span><span class="detail-value">14 Rathmines Road, D6</span></div>
+            <div class="detail-row"><span class="detail-key">Amount protected</span><span class="detail-value" style="color:var(--teal);font-family:'DM Serif Display',serif;font-size:1.2rem;">€2,400</span></div>
+            <div class="detail-row"><span class="detail-key">Protected since</span><span class="detail-value">15 Sep 2023</span></div>
+            <div class="detail-row"><span class="detail-key">Landlord</span><span class="detail-value">M. Brennan</span></div>
+          </div>
+          <div style="padding:1rem 1.5rem;border-top:1px solid var(--border);">
+            <a href="portal.html" class="btn btn-primary btn-full">Manage in My Portal</a>
+          </div>
+        </div>
+
+        <!-- RESPONSE OPTIONS INFO -->
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);">
+          <div style="padding:1rem 1.25rem;background:var(--off-white);border-bottom:1px solid var(--border);font-family:'DM Serif Display',serif;font-size:1rem;color:var(--navy);">Your Response Options</div>
+          <div style="padding:1.25rem;display:flex;flex-direction:column;gap:0.875rem;">
+            <div style="display:flex;gap:0.875rem;align-items:flex-start;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--success-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div><div style="font-size:0.875rem;font-weight:600;color:var(--navy);">Agree</div><div style="font-size:0.8rem;color:var(--slate);">You accept the proposed split and funds are released within 5 working days.</div></div>
+            </div>
+            <div style="display:flex;gap:0.875rem;align-items:flex-start;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--gold-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </div>
+              <div><div style="font-size:0.875rem;font-weight:600;color:var(--navy);">Counter-Propose</div><div style="font-size:0.8rem;color:var(--slate);">Suggest a different amount with your reason. The landlord then has 10 days to accept or respond.</div></div>
+            </div>
+            <div style="display:flex;gap:0.875rem;align-items:flex-start;">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--danger-pale);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div><div style="font-size:0.875rem;font-weight:600;color:var(--navy);">Raise a Dispute</div><div style="font-size:0.8rem;color:var(--slate);">Refer the matter to RTB adjudication. Funds stay protected until a binding determination is issued.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT HAPPENS NEXT -->
+<section class="content-section white">
+  <div class="section-inner">
+    <span class="section-label">Release Process</span>
+    <h2 class="section-title">What happens after you respond?</h2>
+    <div class="section-divider"></div>
+    <p class="section-subtitle">Once you have responded to a release request, here is what happens next depending on your choice.</p>
+
+    <div class="next-cards">
+      <div class="next-card">
+        <div class="next-card-num">✓</div>
+        <h4>If you agree</h4>
+        <p>Both parties have confirmed the split. DepositGuard transfers the agreed amounts directly to both bank accounts within 5 working days. You will receive a release confirmation email.</p>
+      </div>
+      <div class="next-card" style="border-color:rgba(201,145,42,0.3);">
+        <div class="next-card-num" style="background:var(--gold);">↔</div>
+        <h4>If you counter-propose</h4>
+        <p>Your alternative proposal is sent to the landlord. They have 10 days to accept, make another counter-proposal, or raise a formal dispute. Multiple rounds of proposals are allowed.</p>
+      </div>
+      <div class="next-card" style="border-color:rgba(197,48,48,0.2);">
+        <div class="next-card-num" style="background:var(--danger);">!</div>
+        <h4>If you raise a dispute</h4>
+        <p>DepositGuard refers the case to the Residential Tenancies Board. Both parties submit evidence. An independent adjudicator issues a binding determination, typically within 90 days. Funds remain protected throughout.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- YOUR RIGHTS -->
+<section class="content-section grey">
+  <div class="section-inner">
+    <span class="section-label">Your Rights</span>
+    <h2 class="section-title">What you are entitled to as a tenant</h2>
+    <div class="section-divider"></div>
+    <p class="section-subtitle">The Residential Tenancies Act gives you clear rights when it comes to your deposit. DepositGuard is designed to uphold every one of them.</p>
+
+    <div class="rights-grid">
+      <div class="right-item">
+        <div class="right-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <div>
+          <div class="right-title">Your deposit must be protected</div>
+          <div class="right-desc">Your landlord is required to register your deposit with an approved scheme. DepositGuard holds it in a ring-fenced account that cannot be touched without your agreement.</div>
+        </div>
+      </div>
+      <div class="right-item">
+        <div class="right-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div>
+          <div class="right-title">Right to a protection certificate</div>
+          <div class="right-desc">You are entitled to receive a Deposit Protection Certificate confirming your deposit is registered. DepositGuard issues this automatically by email when your deposit clears.</div>
+        </div>
+      </div>
+      <div class="right-item">
+        <div class="right-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <div>
+          <div class="right-title">Right to challenge deductions</div>
+          <div class="right-desc">Any deduction must be for damage beyond normal wear and tear, unpaid rent, or breach of tenancy terms. You have the right to challenge any deduction you believe is unfair.</div>
+        </div>
+      </div>
+      <div class="right-item">
+        <div class="right-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+        <div>
+          <div class="right-title">Prompt return of funds</div>
+          <div class="right-desc">Once both parties agree on the split, your portion is returned within 5 working days. You do not need to chase your landlord — DepositGuard handles the transfer automatically.</div>
+        </div>
+      </div>
+      <div class="right-item">
+        <div class="right-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div>
+          <div class="right-title">Free RTB adjudication</div>
+          <div class="right-desc">If a deposit dispute cannot be resolved, you have a right to refer the case to the Residential Tenancies Board for independent adjudication at no cost to you.</div>
+        </div>
+      </div>
+      <div class="right-item">
+        <div class="right-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div>
+          <div class="right-title">Normal wear and tear is not deductible</div>
+          <div class="right-desc">Landlords cannot deduct for natural ageing of the property — minor scuffs, carpet wear, or fading paintwork. Only genuine damage beyond this standard is allowable.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="content-section white">
+  <div class="section-inner">
+    <span class="section-label">FAQs for Tenants</span>
+    <h2 class="section-title">Your questions answered</h2>
+    <div class="section-divider"></div>
+    <div style="max-width:760px;">
+      <div class="faq">
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            My landlord says they don't need to use a scheme — is that right?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a">All landlords in the Republic of Ireland who take a cash deposit are required by law to protect it in an approved scheme. If your landlord refuses, you should seek advice from Threshold (the national housing charity) or the RTB directly.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            Can my landlord take money from my deposit during the tenancy?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a">No. Once your deposit is registered with DepositGuard, it is locked in a ring-fenced account. It cannot be accessed by your landlord at any point during the tenancy without your written agreement and our release process.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            What if the landlord's deduction claim seems exaggerated?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a">You do not have to accept a deduction you disagree with. You can make a counter-proposal through the portal with your own suggested split and a clear explanation of your position. You only need to escalate to a formal dispute if counter-proposals fail to reach agreement.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            What counts as normal wear and tear?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a">Normal wear and tear includes minor scuffs on walls, small carpet indentations from furniture, fading paintwork, and general ageing of fixtures over time. It does not include holes in walls, stains, broken items, or significant damage. The RTB's guidance on wear and tear is used as the standard for adjudication.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            How long does the RTB dispute process take?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a">RTB adjudication typically takes up to 90 days from referral to determination. During this time your deposit remains protected in the ring-fenced account. Once a determination is issued, DepositGuard releases the funds according to the ruling within 5 working days.</div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q" onclick="toggleFaq(this)">
+            What happens if my landlord does not respond to my release request?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a">If a landlord does not respond within 10 days of a release request, DepositGuard will send automated reminders. If there is still no response after the deadline, you may raise the matter through our dispute process. Contact our support team at that stage for guidance.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-inner">
+    <h2 class="cta-title">Register your deposit today</h2>
+    <p class="cta-subtitle">Get the protection you are entitled to under Irish law. Free to register, secure by design.</p>
+    <div class="cta-buttons">
+      <button class="btn btn-white btn-lg" onclick="openRegisterModal('tenant')">Create Tenant Account</button>
+      <a href="portal.html" class="btn btn-ghost btn-lg">Go to My Portal</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="section-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <svg width="34" height="34" viewBox="0 0 38 38" fill="none"><path d="M19 3L5 9V20C5 27.7 11.2 34.9 19 37C26.8 34.9 33 27.7 33 20V9L19 3Z" fill="rgba(255,255,255,0.1)"/><path d="M14 19L17.5 22.5L24.5 15.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="logo-text" style="color:white;">Deposit<span style="color:var(--teal-light);">Guard</span></span>
+        </a>
+        <p>Ireland's trusted custodial rental deposit protection scheme. Not-for-profit. RTB approved.</p>
+      </div>
+      <div class="footer-col">
+        <h4>People</h4>
+        <a href="tenant.html"   style="color:var(--teal-light);">For Tenants</a>
+        <a href="landlord.html">For Landlords</a>
+        <a href="agent.html">For Agents</a>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <a href="portal.html">Register a Deposit</a>
+        <a href="portal.html">Request Release</a>
+        <a href="portal.html">Dispute Centre</a>
+        <a href="#checker">Check Deposit Status</a>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <a href="#">Contact Us</a>
+        <a href="index.html#rtb-info">FAQs</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">GDPR Information</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 DepositGuard Ireland. Not-for-profit scheme operated under oversight of the Residential Tenancies Board.</p>
+      <div class="rtb-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>RTB Approved Scheme</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal" onclick="closeModalOutside(event,'login-modal')">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <div class="modal-title">Sign In to DepositGuard</div>
+      <button class="modal-close" onclick="closeModal('login-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Email Address</label><input type="email" placeholder="your@email.com" id="login-email"></div>
+        <div class="form-group full"><label>Password</label><input type="password" placeholder="Your password" id="login-pw"></div>
+      </div>
+      <div style="text-align:right;margin-top:0.5rem;">
+        <a href="#" onclick="openForgotModal();return false;" style="color:var(--teal);font-size:0.875rem;text-decoration:none;">Forgot your password?</a>
+      </div>
+      <p style="font-size:0.8rem;color:var(--slate);margin-top:1rem;padding:0.875rem 1rem;background:var(--off-white);border-radius:var(--r-sm);">🔒 256-bit encrypted session. Passwords never stored in plain text.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('login-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitLogin()">Sign In →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="forgot-modal" onclick="closeModalOutside(event,'forgot-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <div class="modal-title">Password Recovery</div>
+      <button class="modal-close" onclick="closeModal('forgot-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.9rem;color:var(--slate);margin-bottom:1.25rem;">Enter your registered email and we will send you a secure password reset link.</p>
+      <div class="form-group"><label>Email Address</label><input type="email" placeholder="your@email.com" id="forgot-email"></div>
+      <p style="font-size:0.8rem;color:var(--slate-light);margin-top:1rem;">Your username is your registered email address. Need more help? <a href="#" style="color:var(--teal);">Contact support.</a></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('forgot-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitForgot()">Send Reset Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="register-modal" onclick="closeModalOutside(event,'register-modal')">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title" id="reg-title">Create Tenant Account</div>
+      <button class="modal-close" onclick="closeModal('register-modal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="role-btn-row three" style="margin-bottom:1.75rem;">
+        <button class="btn btn-primary"  id="role-tenant"   onclick="setRole('tenant')"  >🏠 Tenant</button>
+        <button class="btn btn-outline"  id="role-landlord" onclick="setRole('landlord')">🔑 Landlord</button>
+        <button class="btn btn-outline"  id="role-agent"    onclick="setRole('agent')"   >🏢 Agent</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="First name" id="reg-first"></div>
+        <div class="form-group"><label>Last Name</label> <input type="text" placeholder="Last name"  id="reg-last"></div>
+        <div class="form-group full"><label>Email Address</label><input type="email" placeholder="your@email.com" id="reg-email"></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+353 XX XXX XXXX"></div>
+        <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+        <div class="form-group full" id="field-pps">
+          <label>PPS Number <span style="color:var(--teal);font-size:0.72rem;font-weight:600;margin-left:6px;">Required</span></label>
+          <input type="text" placeholder="e.g. 1234567AB" maxlength="9">
+          <div class="gdpr-note">Required for identity verification under the Residential Tenancies Act. Stored securely and encrypted. You may provide a passport number instead if you do not have a PPS number. <a href="#">GDPR policy.</a></div>
+        </div>
+        <div class="form-group full" id="field-passport">
+          <label>Passport Number <span style="color:var(--slate-light);font-size:0.72rem;margin-left:6px;">Alternative to PPS</span></label>
+          <input type="text" placeholder="Passport number">
+          <div class="gdpr-note">Stored securely for identity verification only.</div>
+        </div>
+        <div class="form-group full" id="field-landlord-pps" style="display:none;">
+          <label>PPS Number <span style="color:var(--slate-light);font-size:0.72rem;margin-left:6px;">Optional</span></label>
+          <input type="text" placeholder="e.g. 1234567AB" maxlength="9">
+          <div class="gdpr-note">May be required by the RTB for tenancy registration. Can be added later in your profile. <a href="#">GDPR information.</a></div>
+        </div>
+        <div class="form-group full" id="field-company" style="display:none;">
+          <label>Agency / Company Name</label><input type="text" placeholder="Your agency name">
+        </div>
+        <div class="form-group full"><label>Password</label>        <input type="password" placeholder="Minimum 8 characters"></div>
+        <div class="form-group full"><label>Confirm Password</label><input type="password" placeholder="Repeat password"></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:0.75rem;margin-top:1.25rem;font-size:0.82rem;color:var(--slate);">
+        <input type="checkbox" id="reg-terms" style="width:auto;margin-top:3px;flex-shrink:0;">
+        <label for="reg-terms" style="text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer;">I agree to DepositGuard's <a href="#" style="color:var(--teal);">Terms of Service</a> and <a href="#" style="color:var(--teal);">Privacy Policy</a>, and understand how my data is processed under GDPR.</label>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('register-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRegister()">Create Account →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="success-modal" onclick="closeModalOutside(event,'success-modal')">
+  <div class="modal modal-sm">
+    <div class="modal-body"><div class="success-animation" id="success-body"></div></div>
+    <div class="modal-actions" style="justify-content:center;"><button class="btn btn-primary" onclick="closeModal('success-modal')">Done</button></div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<div class="chatbot-bubble">
+  <button class="chatbot-btn" onclick="toggleChatbot()" title="Help &amp; Support">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+</div>
+<div class="chatbot-window" id="chatbot-window">
+  <div class="chatbot-header">
+    <div style="width:36px;height:36px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div><h4>DepositGuard Help</h4><p>Ask me anything about deposits</p></div>
+    <button onclick="toggleChatbot()" style="background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;margin-left:auto;display:flex;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="chatbot-msgs" id="chatbot-msgs">
+    <div class="chat-msg bot">👋 Hi! I can help with questions about your deposit, login issues, and more.</div>
+  </div>
+  <div class="chat-suggestions" id="chat-suggestions">
+    <button class="chat-suggestion" onclick="chatAsk('How do I reset my password?')">Reset password</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I check if my deposit is protected?')">Check deposit</button>
+    <button class="chat-suggestion" onclick="chatAsk('What is the maximum deposit in Ireland?')">Deposit limits</button>
+    <button class="chat-suggestion" onclick="chatAsk('How do I raise a dispute?')">Raise dispute</button>
+    <button class="chat-suggestion" onclick="chatAsk('How long does a release take?')">Release time</button>
+    <button class="chat-suggestion" onclick="chatAsk('What is normal wear and tear?')">Wear &amp; tear</button>
+  </div>
+  <div class="chatbot-input-row">
+    <input type="text" placeholder="Ask a question..." id="chatbot-input" onkeydown="if(event.key==='Enter')chatSend()">
+    <button class="chatbot-send" onclick="chatSend()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  /* ---- CHECKER ---- */
+  function runHeroCheck() {
+    const val = document.getElementById('hero-checker-input').value.trim();
+    const res = document.getElementById('hero-checker-result');
+    res.style.display = 'block';
+    if (val.toLowerCase().includes('dg-2024-08471') || val.toLowerCase().includes('rathmines')) {
+      res.className = 'checker-result-inline found';
+      res.innerHTML = '<strong>✓ Deposit Found &amp; Protected</strong><br>Ref: DG-2024-08471 · 14 Rathmines Road, D6 · €2,400 · Status: Protected';
+    } else if (val.length > 3) {
+      res.className = 'checker-result-inline not-found';
+      res.innerHTML = '<strong>Deposit not found</strong><br>We could not locate a deposit matching those details. Please check the reference number or contact your landlord or agent.';
+    } else {
+      res.className = 'checker-result-inline not-found';
+      res.innerHTML = 'Please enter a reference number or property address to search.';
+    }
+  }
+
+  /* ---- FAQ ---- */
+  function toggleFaq(el) { el.parentElement.classList.toggle('open'); }
+
+  /* ---- MODALS ---- */
+  function openModal(id)  { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function closeModalOutside(e, id) { if (e.target === e.currentTarget) closeModal(id); }
+  function openLoginModal()         { openModal('login-modal'); }
+  function openForgotModal()        { closeModal('login-modal'); openModal('forgot-modal'); }
+  function openRegisterModal(role)  { setRole(role || 'tenant'); openModal('register-modal'); }
+
+  function showSuccess(title, sub, ref) {
+    document.getElementById('success-body').innerHTML =
+      `<div class="success-checkmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+       <div class="success-title">${title}</div><div class="success-subtitle">${sub}</div>
+       ${ref ? '<div class="success-ref">' + ref + '</div>' : ''}`;
+    openModal('success-modal');
+  }
+
+  function submitLogin() {
+    const e = document.getElementById('login-email').value;
+    if (!e) { alert('Please enter your email address.'); return; }
+    closeModal('login-modal');
+    window.location.href = 'portal.html';
+  }
+  function submitForgot() {
+    const e = document.getElementById('forgot-email').value;
+    if (!e) { alert('Please enter your email address.'); return; }
+    closeModal('forgot-modal');
+    showSuccess('Reset Email Sent', 'A password reset link has been sent to ' + e + '. Check your inbox — the link expires in 2 hours.', null);
+  }
+
+  function setRole(role) {
+    ['tenant','landlord','agent'].forEach(r => {
+      document.getElementById('role-' + r).className = 'btn ' + (r === role ? 'btn-primary' : 'btn-outline');
+    });
+    document.getElementById('field-pps').style.display           = role === 'tenant'   ? '' : 'none';
+    document.getElementById('field-passport').style.display      = role === 'tenant'   ? '' : 'none';
+    document.getElementById('field-landlord-pps').style.display  = role === 'landlord' ? '' : 'none';
+    document.getElementById('field-company').style.display       = role === 'agent'    ? '' : 'none';
+    const titles = { tenant:'Create Tenant Account', landlord:'Create Landlord Account', agent:'Create Agent Account' };
+    document.getElementById('reg-title').textContent = titles[role];
+  }
+  function submitRegister() {
+    const first = document.getElementById('reg-first').value;
+    const email = document.getElementById('reg-email').value;
+    if (!first || !email) { alert('Please fill in all required fields.'); return; }
+    if (!document.getElementById('reg-terms').checked) { alert('Please agree to the Terms of Service.'); return; }
+    closeModal('register-modal');
+    showSuccess('Account Created!', 'Welcome, ' + first + '! A verification email has been sent to ' + email + '.', 'ACC-' + Math.floor(100000 + Math.random() * 900000));
+  }
+
+  /* ---- CHATBOT ---- */
+  const chatResponses = {
+    'password':   'Click "Forgot your password?" on the Sign In screen. You\'ll get a secure reset link by email — it expires after 2 hours.',
+    'log in':     'Your username is your registered email address. Check Caps Lock is off. Try the password reset if needed. Still stuck? Email support@depositguard.ie',
+    'login':      'Your username is your registered email address. Check Caps Lock is off. Try the password reset if needed. Still stuck? Email support@depositguard.ie',
+    'username':   'Your username is your registered email address. If you\'ve forgotten which email you used, contact support@depositguard.ie with your name and any property address.',
+    'check':      'Use the checker at the top of this page. You\'ll need your reference number (e.g. DG-2024-08471) or the full property address.',
+    'protected':  'Use the checker at the top of this page. You\'ll need your reference number (e.g. DG-2024-08471) or the full property address.',
+    'maximum':    'Under Irish law, the maximum deposit is one month\'s rent. DepositGuard enforces this limit automatically.',
+    'limit':      'Under Irish law, the maximum deposit is one month\'s rent.',
+    'dispute':    'If you disagree with a deduction, first try a counter-proposal through the portal. If that doesn\'t resolve things, either party can raise a formal dispute for RTB adjudication — free of charge.',
+    'counter':    'Yes — you can make a counter-proposal with your own suggested split and a reason. The landlord then has 10 days to accept, counter-propose again, or raise a dispute.',
+    'release':    'Funds are released within 5 working days of agreement. You have 10 days to respond to a release request. You can agree, counter-propose, or dispute.',
+    'wear':       'Normal wear and tear includes minor scuffs, carpet indentations, fading paintwork, and general ageing. Landlords cannot deduct for these. They can only deduct for genuine damage beyond this standard.',
+    'tear':       'Normal wear and tear includes minor scuffs, carpet indentations, fading paintwork, and general ageing. Landlords cannot deduct for these.',
+    'interest':   'Interest on your deposit is retained by DepositGuard to fund the not-for-profit scheme, keeping the service free for all users.',
+    'secure':     'Your deposit is held in a ring-fenced client account, protected under Irish law and RTB oversight. It cannot be accessed by your landlord without your agreement.',
+    'free':       'Yes — completely free for tenants. The scheme is funded by interest on deposits held.',
+  };
+  function toggleChatbot() { document.getElementById('chatbot-window').classList.toggle('open'); }
+  function chatAsk(q)      { document.getElementById('chatbot-input').value = q; chatSend(); }
+  function chatSend() {
+    const inp  = document.getElementById('chatbot-input');
+    const msgs = document.getElementById('chatbot-msgs');
+    const q = inp.value.trim(); if (!q) return;
+    const uEl = document.createElement('div'); uEl.className = 'chat-msg user'; uEl.textContent = q; msgs.appendChild(uEl);
+    inp.value = ''; document.getElementById('chat-suggestions').style.display = 'none';
+    setTimeout(() => {
+      const bEl = document.createElement('div'); bEl.className = 'chat-msg bot';
+      const lq = q.toLowerCase();
+      let resp = 'I\'m not sure about that. Email support@depositguard.ie for personal assistance.';
+      for (const [k,v] of Object.entries(chatResponses)) { if (lq.includes(k)) { resp = v; break; } }
+      bEl.textContent = resp; msgs.appendChild(bEl); msgs.scrollTop = msgs.scrollHeight;
+    }, 600);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  /* ---- INIT ---- */
+  setRole('tenant');
+</script>
+</body>
+</html>
